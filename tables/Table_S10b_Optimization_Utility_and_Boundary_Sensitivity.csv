@@ -1,29 +1,49 @@
 Audit_Block,Regime,Scenario,Avg_Cycle_min,Delta_NetProd_pct,BW_Waste_L_m3,Delta_SEC_pct,Comparison_Note
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,PAC,E_bw = 15 Wh event-1 (Re-Opt SA-MRML-ET),61.0,13.0,35.4,-9.7,Frozen 45-Wh traj Delta SEC=-8.8% (Keep=0/48)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,PAC+sPAC,E_bw = 15 Wh event-1 (Re-Opt SA-MRML-ET),69.0,4.8,57.9,4.5,Frozen 45-Wh traj Delta SEC=+0.5% (Keep=6/49)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,O3_Early,E_bw = 15 Wh event-1 (Re-Opt SA-MRML-ET),78.4,-0.6,34.0,2.3,Frozen 45-Wh traj Delta SEC=+0.9% (Keep=8/38)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,O3_Late,E_bw = 15 Wh event-1 (Re-Opt SA-MRML-ET),128.2,-3.0,35.0,3.7,Frozen 45-Wh traj Delta SEC=+1.1% (Keep=7/23)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,PAC,E_bw = 30 Wh event-1 (Re-Opt SA-MRML-ET),61.7,13.1,35.0,-2.4,Frozen 45-Wh traj Delta SEC=-2.5% (Keep=0/48)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,PAC,E_bw = 45 Wh event-1 (Re-Opt SA-MRML-ET),67.1,12.3,32.6,3.0,Frozen 45-Wh traj Delta SEC=+3.0% (Keep=3/48)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,PAC+sPAC,E_bw = 45 Wh event-1 (Re-Opt SA-MRML-ET),97.7,6.8,41.1,4.4,Frozen 45-Wh traj Delta SEC=+4.4% (Keep=14/49)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,O3_Early,E_bw = 45 Wh event-1 (Re-Opt SA-MRML-ET),96.2,0.2,28.1,5.9,Frozen 45-Wh traj Delta SEC=+5.9% (Keep=12/38)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,O3_Late,E_bw = 45 Wh event-1 (Re-Opt SA-MRML-ET),159.6,-1.4,28.3,2.1,Frozen 45-Wh traj Delta SEC=+2.1% (Keep=18/23)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,PAC,E_bw = 60 Wh event-1 (Re-Opt SA-MRML-ET),71.4,11.5,31.0,6.9,Frozen 45-Wh traj Delta SEC=+7.9% (Keep=4/48)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,PAC,E_bw = 90 Wh event-1 (Re-Opt SA-MRML-ET),80.9,9.4,28.1,10.9,Frozen 45-Wh traj Delta SEC=+16.3% (Keep=7/48)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,PAC+sPAC,E_bw = 90 Wh event-1 (Re-Opt SA-MRML-ET),107.6,6.1,37.8,4.7,Frozen 45-Wh traj Delta SEC=+8.4% (Keep=21/49)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,O3_Early,E_bw = 90 Wh event-1 (Re-Opt SA-MRML-ET),111.0,0.7,24.5,6.0,Frozen 45-Wh traj Delta SEC=+11.4% (Keep=17/38)
-Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory,O3_Late,E_bw = 90 Wh event-1 (Re-Opt SA-MRML-ET),171.8,0.0,26.0,0.0,Frozen 45-Wh traj Delta SEC=+3.1% (Keep=23/23)
-Water-Constrained & Weight Sensitivity (E_bw=45 Wh),PAC,Waste-Capped (BW Waste <= 25 L m-3; Eq. S5),114.3,3.1,21.5,-0.3,Peak Rt=10.36 (-23.4%); Keep=21/48
-Water-Constrained & Weight Sensitivity (E_bw=45 Wh),PAC+sPAC,Waste-Capped (BW Waste <= 25 L m-3; Eq. S5),132.9,-0.2,32.8,0.2,Peak Rt=20.88 (-0.1%); Keep=43/49
-Water-Constrained & Weight Sensitivity (E_bw=45 Wh),PAC,4-Obj Water-Weighted (0.35 Prod / 0.30 SEC / 0.15 Rt / 0.20 Waste),115.6,7.5,20.3,-2.3,Peak Rt=10.17 (-24.7%); Keep=13/48
-Water-Constrained & Weight Sensitivity (E_bw=45 Wh),PAC+sPAC,4-Obj Water-Weighted (0.35 Prod / 0.30 SEC / 0.15 Rt / 0.20 Waste),124.9,1.3,34.3,0.7,Peak Rt=20.33 (-2.8%); Keep=38/49
-Water-Constrained & Weight Sensitivity (E_bw=45 Wh),PAC,Energy-Priority Weights (0.25 Prod / 0.55 SEC / 0.20 Rt),73.6,9.4,30.7,3.3,Peak Rt=7.68 (-43.1%); Keep=3/48
-Water-Constrained & Weight Sensitivity (E_bw=45 Wh),PAC+sPAC,Energy-Priority Weights (0.25 Prod / 0.55 SEC / 0.20 Rt),114.3,3.0,36.7,2.0,Peak Rt=18.27 (-12.6%); Keep=24/49
-Physical Parameter Sensitivity (Air/Water & Off-BEP Pump),PAC,"Air-Dominant BW Scaling (0.6 air / 0.4 water, 45 Wh)",67.1,12.3,32.6,3.8,"Base SEC=0.0988, ET=0.1025, Fixed90 Delta SEC=-0.7%"
-Physical Parameter Sensitivity (Air/Water & Off-BEP Pump),PAC+sPAC,"Air-Dominant BW Scaling (0.6 air / 0.4 water, 45 Wh)",97.7,6.8,41.1,4.6,"Base SEC=0.1385, ET=0.1448, Fixed90 Delta SEC=+6.6%"
-Physical Parameter Sensitivity (Air/Water & Off-BEP Pump),O3_Early,"Air-Dominant BW Scaling (0.6 air / 0.4 water, 45 Wh)",96.2,0.2,28.1,5.9,"Base SEC=0.0970, ET=0.1027, Fixed90 Delta SEC=+5.8%"
-Physical Parameter Sensitivity (Air/Water & Off-BEP Pump),O3_Late,"Air-Dominant BW Scaling (0.6 air / 0.4 water, 45 Wh)",159.6,-1.4,28.3,2.2,"Base SEC=0.1530, ET=0.1563, Fixed90 Delta SEC=+19.3%"
-Physical Parameter Sensitivity (Air/Water & Off-BEP Pump),PAC,Off-BEP Centrifugal Pump Efficiency Curve eta_p(Q) (45 Wh),67.1,12.3,32.6,5.4,"Base SEC=0.1071, ET=0.1129, Fixed90 Delta SEC=+0.7%"
-Physical Parameter Sensitivity (Air/Water & Off-BEP Pump),PAC+sPAC,Off-BEP Centrifugal Pump Efficiency Curve eta_p(Q) (45 Wh),97.7,6.8,41.1,3.6,"Base SEC=0.1423, ET=0.1474, Fixed90 Delta SEC=+5.5%"
-Physical Parameter Sensitivity (Air/Water & Off-BEP Pump),O3_Early,Off-BEP Centrifugal Pump Efficiency Curve eta_p(Q) (45 Wh),96.2,0.2,28.1,5.7,"Base SEC=0.0980, ET=0.1036, Fixed90 Delta SEC=+5.6%"
-Physical Parameter Sensitivity (Air/Water & Off-BEP Pump),O3_Late,Off-BEP Centrifugal Pump Efficiency Curve eta_p(Q) (45 Wh),159.6,-1.4,28.3,2.0,"Base SEC=0.1613, ET=0.1647, Fixed90 Delta SEC=+16.2%"
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=15 L, E_bw=15 Wh",61.0,14.5,10.8,-10.8,Fixed90 Delta SEC=-8.1% | E_bw*(90m)=54.3 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=15 L, E_bw=15 Wh",159.5,-1.2,9.1,0.9,Fixed60 Gross/Net Pump SEC=0.1189/0.1216 vs Act 0.1182/0.1192; E_bw*(90m)=-1.1 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=15 L, E_bw=30 Wh",61.0,14.5,10.8,-3.6,Fixed90 Delta SEC=-4.7% | E_bw*(90m)=54.3 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=15 L, E_bw=30 Wh",159.5,-1.2,9.1,1.4,Fixed60 Gross/Net Pump SEC=0.1189/0.1216 vs Act 0.1182/0.1192; E_bw*(90m)=-1.1 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=15 L, E_bw=45 Wh",61.0,14.5,10.8,2.8,Fixed90 Delta SEC=-1.7% | E_bw*(90m)=54.3 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=15 L, E_bw=45 Wh",159.5,-1.2,9.1,1.9,Fixed60 Gross/Net Pump SEC=0.1189/0.1216 vs Act 0.1182/0.1192; E_bw*(90m)=-1.1 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=25 L, E_bw=15 Wh",61.0,14.0,18.2,-10.5,Fixed90 Delta SEC=-7.9% | E_bw*(90m)=53.4 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=25 L, E_bw=15 Wh",159.5,-1.2,15.2,1.0,Fixed60 Gross/Net Pump SEC=0.1189/0.1234 vs Act 0.1182/0.1199; E_bw*(90m)=-2.1 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=25 L, E_bw=30 Wh",61.0,14.0,18.2,-3.3,Fixed90 Delta SEC=-4.5% | E_bw*(90m)=53.4 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=25 L, E_bw=30 Wh",159.5,-1.2,15.2,1.5,Fixed60 Gross/Net Pump SEC=0.1189/0.1234 vs Act 0.1182/0.1199; E_bw*(90m)=-2.1 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=25 L, E_bw=45 Wh",61.0,14.0,18.2,3.1,Fixed90 Delta SEC=-1.5% | E_bw*(90m)=53.4 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=25 L, E_bw=45 Wh",159.5,-1.2,15.2,1.9,Fixed60 Gross/Net Pump SEC=0.1189/0.1234 vs Act 0.1182/0.1199; E_bw*(90m)=-2.1 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=35 L, E_bw=15 Wh",61.0,13.6,25.6,-10.1,Fixed90 Delta SEC=-7.8% | E_bw*(90m)=52.4 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=35 L, E_bw=15 Wh",159.5,-1.3,21.4,1.0,Fixed60 Gross/Net Pump SEC=0.1189/0.1253 vs Act 0.1182/0.1205; E_bw*(90m)=-3.2 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=35 L, E_bw=30 Wh",61.0,13.6,25.6,-2.9,Fixed90 Delta SEC=-4.4% | E_bw*(90m)=52.4 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=35 L, E_bw=30 Wh",159.5,-1.3,21.4,1.5,Fixed60 Gross/Net Pump SEC=0.1189/0.1253 vs Act 0.1182/0.1205; E_bw*(90m)=-3.2 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=35 L, E_bw=45 Wh",61.0,13.6,25.6,3.5,Fixed90 Delta SEC=-1.4% | E_bw*(90m)=52.4 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=35 L, E_bw=45 Wh",159.5,-1.3,21.4,2.0,Fixed60 Gross/Net Pump SEC=0.1189/0.1253 vs Act 0.1182/0.1205; E_bw*(90m)=-3.2 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=50 L, E_bw=15 Wh",61.0,12.9,37.0,-9.6,Fixed90 Delta SEC=-7.5% | E_bw*(90m)=51.0 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=50 L, E_bw=15 Wh",159.5,-1.3,30.8,1.1,Fixed60 Gross/Net Pump SEC=0.1189/0.1283 vs Act 0.1182/0.1216; E_bw*(90m)=-4.8 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=50 L, E_bw=30 Wh",61.0,12.9,37.0,-2.3,Fixed90 Delta SEC=-4.1% | E_bw*(90m)=51.0 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=50 L, E_bw=30 Wh",159.5,-1.3,30.8,1.6,Fixed60 Gross/Net Pump SEC=0.1189/0.1283 vs Act 0.1182/0.1216; E_bw*(90m)=-4.8 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",PAC,"V_bw=50 L, E_bw=45 Wh",61.0,12.9,37.0,4.1,Fixed90 Delta SEC=-1.1% | E_bw*(90m)=51.0 Wh
+"2D (V_bw, E_bw) Physical Matrix (Frozen Baseline Policy)",O3_Late,"V_bw=50 L, E_bw=45 Wh",159.5,-1.3,30.8,2.0,Fixed60 Gross/Net Pump SEC=0.1189/0.1283 vs Act 0.1182/0.1216; E_bw*(90m)=-4.8 Wh
+Static-Replay Policy Re-Optimization (V_bw=25 L),PAC,E_bw=15 Wh (Re-Opt SA-MRML-ET),60.0,14.5,18.4,-10.2,Frozen 20-Wh policy Delta SEC=-10.5% (Keep=0/48)
+Static-Replay Policy Re-Optimization (V_bw=25 L),PAC+sPAC,E_bw=15 Wh (Re-Opt SA-MRML-ET),66.1,6.4,26.5,3.5,Frozen 20-Wh policy Delta SEC=+3.5% (Keep=3/49)
+Static-Replay Policy Re-Optimization (V_bw=25 L),O3_Early,E_bw=15 Wh (Re-Opt SA-MRML-ET),75.7,0.2,17.2,1.7,Frozen 20-Wh policy Delta SEC=+1.6% (Keep=7/38)
+Static-Replay Policy Re-Optimization (V_bw=25 L),O3_Late,E_bw=15 Wh (Re-Opt SA-MRML-ET),152.1,-2.1,16.0,1.6,Frozen 20-Wh policy Delta SEC=+1.0% (Keep=15/23)
+Static-Replay Policy Re-Optimization (V_bw=25 L),PAC,E_bw=20 Wh (Re-Opt SA-MRML-ET),61.0,14.0,18.2,-8.0,Frozen 20-Wh policy Delta SEC=-8.0% (Keep=0/48)
+Static-Replay Policy Re-Optimization (V_bw=25 L),PAC,E_bw=30 Wh (Re-Opt SA-MRML-ET),62.1,14.0,17.9,-3.2,Frozen 20-Wh policy Delta SEC=-3.3% (Keep=0/48)
+Static-Replay Policy Re-Optimization (V_bw=25 L),PAC,E_bw=45 Wh (Re-Opt SA-MRML-ET),66.9,13.0,16.8,2.4,Frozen 20-Wh policy Delta SEC=+3.1% (Keep=3/48)
+Static-Replay Policy Re-Optimization (V_bw=25 L),PAC+sPAC,E_bw=45 Wh (Re-Opt SA-MRML-ET),83.7,8.6,20.8,7.1,Frozen 20-Wh policy Delta SEC=+15.5% (Keep=9/49)
+Static-Replay Policy Re-Optimization (V_bw=25 L),O3_Early,E_bw=45 Wh (Re-Opt SA-MRML-ET),94.4,0.9,14.1,5.6,Frozen 20-Wh policy Delta SEC=+9.6% (Keep=13/38)
+Static-Replay Policy Re-Optimization (V_bw=25 L),O3_Late,E_bw=45 Wh (Re-Opt SA-MRML-ET),171.8,0.0,14.0,0.0,Frozen 20-Wh policy Delta SEC=+1.9% (Keep=23/23)
+Static-Replay Policy Re-Optimization (V_bw=25 L),PAC,E_bw=90 Wh (Re-Opt SA-MRML-ET),81.2,11.1,14.3,9.5,Frozen 20-Wh policy Delta SEC=+18.6% (Keep=9/48)
+Static-Replay Policy Re-Optimization (V_bw=25 L),PAC+sPAC,E_bw=90 Wh (Re-Opt SA-MRML-ET),105.0,6.2,17.2,5.5,Frozen 20-Wh policy Delta SEC=+27.9% (Keep=20/49)
+Static-Replay Policy Re-Optimization (V_bw=25 L),O3_Early,E_bw=90 Wh (Re-Opt SA-MRML-ET),114.3,1.0,11.8,4.7,Frozen 20-Wh policy Delta SEC=+18.6% (Keep=22/38)
+Static-Replay Policy Re-Optimization (V_bw=25 L),O3_Late,E_bw=90 Wh (Re-Opt SA-MRML-ET),171.8,0.0,14.0,0.0,Frozen 20-Wh policy Delta SEC=+3.0% (Keep=23/23)
+"Utility Weights, Waste Cap & Air/Water Scaling",PAC,"Waste-Capped <=15 L m-3 (25 L, 20 Wh; fallback=Keep)",101.3,6.3,12.1,-5.1,Peak Rt=9.48 (-29.9%); Keep=9/48
+"Utility Weights, Waste Cap & Air/Water Scaling",PAC+sPAC,"Waste-Capped <=15 L m-3 (25 L, 20 Wh; fallback=Keep)",125.6,-1.4,15.7,1.2,Peak Rt=20.60 (-1.5%); Keep=34/49
+"Utility Weights, Waste Cap & Air/Water Scaling",PAC,"4-Obj Water-Weighted (0.35/0.30/0.15/0.20; 25 L, 20 Wh)",107.6,8.4,11.2,-4.5,Peak Rt=9.70 (-28.3%); Keep=9/48
+"Utility Weights, Waste Cap & Air/Water Scaling",PAC+sPAC,"4-Obj Water-Weighted (0.35/0.30/0.15/0.20; 25 L, 20 Wh)",121.7,1.9,15.6,-0.1,Peak Rt=20.15 (-3.6%); Keep=32/49
+"Utility Weights, Waste Cap & Air/Water Scaling",PAC,"Energy-Priority (0.25/0.55/0.20; 25 L, 20 Wh)",62.1,14.0,17.9,-7.8,Peak Rt=6.72 (-50.3%); Keep=0/48
+"Utility Weights, Waste Cap & Air/Water Scaling",PAC+sPAC,"Energy-Priority (0.25/0.55/0.20; 25 L, 20 Wh)",70.9,6.3,24.8,4.9,Peak Rt=15.13 (-27.6%); Keep=5/49
+"Utility Weights, Waste Cap & Air/Water Scaling",PAC,"4-Obj Water-Weighted (0.35/0.30/0.15/0.20; 50 L, 45 Wh)",115.1,7.5,21.4,-2.3,Peak Rt=10.16 (-24.8%); Keep=12/48
+"Utility Weights, Waste Cap & Air/Water Scaling",PAC+sPAC,"4-Obj Water-Weighted (0.35/0.30/0.15/0.20; 50 L, 45 Wh)",122.2,1.8,31.6,0.8,Peak Rt=20.17 (-3.5%); Keep=36/49
+"Utility Weights, Waste Cap & Air/Water Scaling",PAC,"Air-Dominant BW Scaling (0.6 air / 0.4 water; 25 L, 20 Wh)",61.0,14.0,18.2,-7.5,Peak Rt=6.66 (-50.7%); Keep=0/48
+"Utility Weights, Waste Cap & Air/Water Scaling",PAC+sPAC,"Air-Dominant BW Scaling (0.6 air / 0.4 water; 25 L, 20 Wh)",66.1,6.4,26.5,6.1,Peak Rt=14.77 (-29.4%); Keep=3/49

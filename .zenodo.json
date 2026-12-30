@@ -1,25 +1,27 @@
 {
   "title": "Operational diagnostics from low-resolution PLC telemetry, state-anchored forecasting boundaries, and pure-process water-energy-carbon trade-offs in ceramic ultrafiltration (Datasets & Reproducible Code)",
   "upload_type": "software",
-  "description": "De-identified 2026 pilot hydraulic telemetry (25,998 1-min rows; 168 cycles; 148 backwash transitions), quality-controlled auxiliary 3D-EEM/UV-Vis tables, complete 6-learner CV and dual out-of-distribution (OOD) prediction logs, 18 summary/audit CSV tables (mapped to Manuscript Tables 1-4 and Supplementary Tables S1-S16), 57 verified references, and standalone portable Python scripts accompanying the Journal of Environmental Sciences manuscript.",
+  "description": "De-identified 2026 pilot hydraulic telemetry (25,998 1-min rows; 168 cycles; 148 backwash transitions), exploratory 3D-EEM/UV-Vis archives, episode-clustered 6-fold CV and dual out-of-distribution (OOD) prediction logs, 18 summary/audit CSV tables (mapped to Manuscript Tables 1-4 and Supplementary Tables S1-S16), 57 verified Elsevier-Harvard references, and portable Python scripts reproducing all diagnostics, ML benchmarks, 2D backwash water-energy-carbon phase maps, and figures.",
   "creators": [
     {
       "name": "Chen, Chunlin",
-      "affiliation": "School of Environmental and Chemical Engineering, Foshan University, Foshan 528000, China"
+      "affiliation": "School of Environmental and Chemical Engineering, Foshan University, Foshan 528000, Guangdong, China"
     },
     {
       "name": "Gao, Yunan",
-      "affiliation": "School of Environmental and Chemical Engineering, Foshan University, Foshan 528000, China"
+      "affiliation": "School of Environmental and Chemical Engineering, Foshan University, Foshan 528000, Guangdong, China"
     }
   ],
   "keywords": [
     "ceramic ultrafiltration",
     "silicon carbide membrane",
-    "low-resolution PLC telemetry",
-    "state-anchored machine learning",
+    "low-resolution PLC diagnostics",
+    "state-anchored residual machine learning",
     "out-of-distribution extrapolation",
-    "water-energy-carbon trade-offs"
+    "water-energy-carbon phase map",
+    "drinking water treatment"
   ],
   "license": "MIT",
-  "access_right": "open"
+  "access_right": "open",
+  "version": "v1.3.0"
 }

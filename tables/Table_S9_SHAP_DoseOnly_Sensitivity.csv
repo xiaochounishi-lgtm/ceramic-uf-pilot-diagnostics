@@ -1,17 +1,17 @@
 Feature,Rank_13Feat_Primary,MeanAbsSHAP_13Feat_e3,Rank_15Feat_WithDummies,MeanAbsSHAP_15Feat_e3,Notes
-O3 Dose,1,98.49,2,60.88,"13-feat CV R2=0.870, MAE=2.064 | 15-feat CV R2=0.863, MAE=2.089 | Spearman rho=0.940"
-PACl Dose,2,62.77,3,44.97,"Top-3 off-diag (13-feat primary): Early dLp/dt x O3 Dose (12.25e-3); TMP,25m x O3 Dose (8.29e-3); Early dLp/dt x PACl Dose (6.90e-3)"
-Early dLp/dt,3,56.01,4,38.78,"Top-3 off-diag (15-feat w/ dummies): sPAC Dose x Regime: PACl (9.31e-3); Early dLp/dt x Regime: PACl (7.35e-3); TMP,25m x O3 Dose (7.31e-3)"
-"TMP,25m",4,38.07,6,33.46,
-sPAC Dose,5,27.26,5,36.71,
-"ln(Rt,25m)",6,25.42,9,19.9,
-Early dTMP/dt,7,22.4,10,15.8,
-"Flow Q,25m",8,17.94,8,20.26,
-Early Δln(Rt),9,15.32,7,20.81,
-Early Load v25,10,8.97,12,11.64,
-Early dRt/dv,11,7.17,14,6.44,
-Early dQ/dt,12,5.56,13,6.85,
-Early Curvature,13,2.54,15,3.38,
-"Group: Chemical Doses / Regime Identity (PACl, sPAC, O3)",0,157.76,0,188.53,Exact additive Group SHAP (col 3 = mean |sum_j phi_ij|; col 5 = sum_j mean |phi_ij|)
-Group: Early Hydraulic Kinetics (6 slope/curv features),0,83.76,0,109.01,Exact additive Group SHAP (col 3 = mean |sum_j phi_ij|; col 5 = sum_j mean |phi_ij|)
-"Group: 25-min Hydraulic State & Load (Rt, Q, TMP, v25)",0,78.23,0,90.4,Exact additive Group SHAP (col 3 = mean |sum_j phi_ij|; col 5 = sum_j mean |phi_ij|)
+O3 Dose,1,94.33,2,50.82,"13-feat Ep-CV R2=0.838, MAE=2.247 | 15-feat Ep-CV R2=0.836 | Spearman rho=0.962"
+Early dLp/dt,2,58.69,3,41.63,"Top-3 off-diag (13-feat): Early dLp/dt x O3 Dose (12.02e-3); TMP,25m x O3 Dose (7.81e-3); ln(Rt,25m) x O3 Dose (7.37e-3)"
+PACl Dose,3,57.54,4,38.4,Top-3 off-diag (15-feat): sPAC Dose x Regime: PACl (7.75e-3); Early dLp/dt x O3 Dose (6.92e-3); Early dLp/dt x Regime: PACl (5.10e-3)
+"TMP,25m",4,30.13,6,24.94,
+"ln(Rt,25m)",5,25.85,7,18.55,
+sPAC Dose,6,21.42,5,35.99,
+Early dTMP/dt,7,17.6,10,14.3,
+"Flow Q,25m",8,17.58,8,16.83,
+Early Δln(Rt),9,13.17,9,16.7,
+Early Load v25,10,9.09,11,9.71,
+Early dRt/dv,11,5.51,14,5.12,
+Early dQ/dt,12,4.81,13,5.49,
+Early Curvature,13,2.85,15,3.07,
+Group: Chemical Doses / Regime Identity (3 feat),0,148.17,0,173.3,"Leave-group-out Ep-CV R2=0.710, MAE=3.056 (Delta MAE=+0.809)"
+Group: Early Hydraulic Kinetics (6 feat),0,80.34,0,102.63,"Leave-group-out Ep-CV R2=0.845, MAE=2.247 (Delta MAE=-0.000)"
+Group: 25-min Hydraulic State & Load (4 feat),0,72.37,0,82.65,"Leave-group-out Ep-CV R2=0.728, MAE=3.199 (Delta MAE=+0.952)"

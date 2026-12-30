@@ -1,0 +1,5 @@
+Observed_Regime,N_Transitions,Rel_Rt1_Med_IQR_25C,Rel_Rt1_Med_ViscAdj,Total_Strip_etaR_Med_pct,Cake_Strip_etacyc_Med_pct,Abs_Drift_dRirr_Med_1e12,Diagnostic_Note
+"Flood PACl (Jun 25–Jul 2, 6 runs)",40,1.51x (1.17-1.96x; max 6.68x),1.51x (flood ref.),74.9,97.4,0.7,Non-hardened Q25 eta_R = 47.0% (n=126; full n=148 Q25 = 34.7%)
+"Flood PACl+sPAC (Jul 9–18, 5 runs)",49,2.81x (2.58-3.80x; max 19.30x),2.81x (flood ref.),56.0,100.8,0.41,Non-hardened Q25 eta_R = 47.0% (n=126; full n=148 Q25 = 34.7%)
+"Early Autumn O3 (Oct 11–15, 4 runs)",38,2.33x (1.88-2.85x; max 6.38x),1.95x (-19.8% autumn adj.),49.8,98.2,0.43,Normal pre-gap autumn baseline
+"Late Autumn O3 Single Episode (Oct 18–21, 3 runs)",21,10.31x (8.42-11.92x; max 13.43x),8.60x (-19.8% autumn adj.),18.8,91.2,0.62,Single episode post 87-h gap (no data between 6.8x and 7.3x); low eta_R driven by denominator dominance despite ~91% eta_cyc

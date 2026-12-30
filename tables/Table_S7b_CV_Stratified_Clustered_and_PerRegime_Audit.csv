@@ -1,15 +1,16 @@
 Audit_Block,Subgroup_or_Model,N,R2,RMSE,MAE,Extra_Metric
-"StratifiedGroupKFold (6-Fold Regime-Balanced CV, n=158)",SA-MRML-ET,158,0.864,3.272,2.074,Balanced proc distribution across all 6 folds
-"StratifiedGroupKFold (6-Fold Regime-Balanced CV, n=158)",SA-MRML-Ridge,158,0.775,4.205,2.424,Balanced proc distribution across all 6 folds
-"StratifiedGroupKFold (6-Fold Regime-Balanced CV, n=158)",Direct-Log-ET,158,0.698,4.869,2.563,Balanced proc distribution across all 6 folds
-"Episode-Clustered CV (All 3 Late-O3 Runs in 1 Fold, n=158)",SA-MRML-ET,158,0.853,3.396,2.082,Eliminates cross-fold temporal neighbor leakage in Oct 18-21
-"Episode-Clustered CV (All 3 Late-O3 Runs in 1 Fold, n=158)",SA-MRML-Ridge,158,0.804,3.928,2.41,Eliminates cross-fold temporal neighbor leakage in Oct 18-21
-"Episode-Clustered CV (All 3 Late-O3 Runs in 1 Fold, n=158)",Direct-Log-ET,158,0.655,5.205,3.132,Eliminates cross-fold temporal neighbor leakage in Oct 18-21
-Per-Regime Task A2 CV & Cross-Conformal Coverage,PACl: SA-MRML-ET vs Direct-Log-ET,48,0.552,3.344,2.603,"Dir-Log MAE=2.772 | CP PICP95=87.5%, MedW=114%"
-Per-Regime Task A2 CV & Cross-Conformal Coverage,PACl+sPAC: SA-MRML-ET vs Direct-Log-ET,49,0.854,4.535,3.039,"Dir-Log MAE=3.928 | CP PICP95=98.0%, MedW=116%"
-Per-Regime Task A2 CV & Cross-Conformal Coverage,O3 Early: SA-MRML-ET vs Direct-Log-ET,38,-0.086,1.318,1.061,"Dir-Log MAE=1.104 | CP PICP95=100.0%, MedW=137%"
-Per-Regime Task A2 CV & Cross-Conformal Coverage,O3 Late: SA-MRML-ET vs Direct-Log-ET,23,0.968,0.592,0.521,"Dir-Log MAE=1.507 | CP PICP95=100.0%, MedW=118%"
-Cross-Conformal UQ on 6-Run Chrono Holdout,SA-MRML-ET (+CP),52,0.881,2.801,1.968,"q95=0.788 | PICP95=100.0%, NMPIW=77.6%, MedW=179%"
-Cross-Conformal UQ on True Leave-Hardened-O3 OOD,SA-MRML-ET (+CP),23,0.956,0.702,0.603,"q95=0.555 | PICP95=100.0%, NMPIW=244.4%, MedW=116%"
-True OOD Leaf-Routing Mechanism Audit (n=23),"SA-MRML-ET (13f, random splits)",23,0.956,0.702,0.603,"Pred/true mean z=0.110/0.115; leaf mix: Early-O3=90.8%, PACl+sPAC=6.7%, PACl=2.6%"
-True OOD Leaf-Routing Mechanism Audit (n=23),"SA-MRML-RF (13f, greedy splits)",23,-0.616,4.238,3.907,"Pred/true mean z=0.277/0.115; leaf mix: Early-O3=54.2%, PACl+sPAC=24.0%, PACl=21.9%"
+Standard 18-Run GroupKFold (Comparison; Late-O3 Split),SA-MRML-ET,158,0.851,3.428,2.124,R2(dR)=0.559
+Standard 18-Run GroupKFold (Comparison; Late-O3 Split),SA-MRML-Ridge,158,0.786,4.098,2.509,R2(dR)=0.370
+Standard 18-Run GroupKFold (Comparison; Late-O3 Split),Direct-Log-ET,158,0.686,4.967,2.583,R2(dR)=0.074
+StratifiedGroupKFold (Regime-Balanced 6-Fold),SA-MRML-ET,158,0.849,3.444,2.109,R2(dR)=0.555
+StratifiedGroupKFold (Regime-Balanced 6-Fold),SA-MRML-Ridge,158,0.775,4.205,2.424,R2(dR)=0.337
+StratifiedGroupKFold (Regime-Balanced 6-Fold),Direct-Log-ET,158,0.689,4.945,2.552,R2(dR)=0.083
+"Empirical Grouped-Run Envelope (Physical L_i >= Rt,25, n=158)",Global vs Mondrian Per-Regime Envelope,158,0.838,3.572,2.247,"Global: PICP=94.3%, MedW=105% | Mondrian: PICP=94.9%, NMPIW=21.2%, MedW=104%"
+Per-Regime Episode-Clustered CV & Mondrian Envelope,PACl: SA-MRML-ET vs PerReg-Add,48,0.567,3.287,2.581,"R2(dR)=0.158 | PerReg-Add MAE=2.965 | Mondrian PICP=93.8% (MedW=191%, Glob=85.4%)"
+Per-Regime Episode-Clustered CV & Mondrian Envelope,PACl+sPAC: SA-MRML-ET vs PerReg-Add,49,0.801,5.296,3.335,"R2(dR)=0.487 | PerReg-Add MAE=5.362 | Mondrian PICP=98.0% (MedW=111%, Glob=98.0%)"
+Per-Regime Episode-Clustered CV & Mondrian Envelope,O3 Early: SA-MRML-ET vs PerReg-Add,38,0.128,1.181,0.865,"R2(dR)=-0.557 | PerReg-Add MAE=0.657 | Mondrian PICP=89.5% (MedW=73%, Glob=97.4%)"
+Per-Regime Episode-Clustered CV & Mondrian Envelope,O3 Late: SA-MRML-ET vs PerReg-Add,23,0.726,1.745,1.518,"R2(dR)=-10.360 | PerReg-Add MAE=0.451 | Mondrian PICP=100.0% (MedW=64%, Glob=100.0%)"
+Physical-Bounded Envelope on Temporal Tail Split,SA-MRML-ET (+Mondrian Env),52,0.884,2.767,2.014,"Mondrian L>=Rt25: PICP=100.0%, NMPIW=60.4%, MedW=170%"
+Physical-Bounded Envelope on True Late-O3 OOD,SA-MRML-ET (+Mondrian Env),23,0.726,1.745,1.518,"Mondrian L>=Rt25: PICP=100.0%, NMPIW=135.9%, MedW=64%"
+"True OOD Leaf-Routing Audit (20-seed, symmetric 300/8/3, n=23)","SA-MRML-ET (13f, symmetric 300/8/3, random splits)",23,0.71,1.796,1.574,"Pred/true mean z=0.181/0.115; leaf mix: Early-O3=89.4%, PACl+sPAC=7.1%, PACl=3.5%"
+"True OOD Leaf-Routing Audit (20-seed, symmetric 300/8/3, n=23)","SA-MRML-RF (13f, symmetric 300/8/3, greedy splits)",23,-0.611,4.232,3.927,"Pred/true mean z=0.278/0.115; leaf mix: Early-O3=53.7%, PACl+sPAC=25.1%, PACl=21.2%"

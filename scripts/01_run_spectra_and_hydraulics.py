@@ -856,14 +856,14 @@ def build_tables_1_and_2(df_plc, cyc_df, bw_df, eem_df, uv_df, qa_logs):
         au_bias = 100.0 * (mu_au / mu25 - 1.0)
         rel_shift = 100.0 * (mu_au / mu_fl - 1.0)  # apparent cross-seasonal inflation of Autumn Rt / Summer Rbase,ref
         e_o3_corr = 2.33 / (mu_au / mu_fl)
-        l_o3_corr = 7.05 / (mu_au / mu_fl)
+        l_o3_corr = 10.31 / (mu_au / mu_fl)
         audit_h_rows.append({
             "Audit_Section": "Foshan Seasonal Viscosity Envelope",
             "Regime_or_Scenario": scen,
-            "Metric_1": f"mu_Flood={mu_fl*1e3:.3f} mPa s ({fl_bias:+.1f}% vs 25C)",
-            "Metric_2": f"mu_Oct={mu_au*1e3:.3f} mPa s ({au_bias:+.1f}% vs 25C); Cross-Season Ratio={mu_au/mu_fl:.3f}x ({rel_shift:+.1f}%)",
-            "Metric_3": f"True Early O3={e_o3_corr:.2f}x (vs 2.33x app.); True Bound={l_o3_corr:.2f}x (vs 7.05x app.)",
-            "Engineering_Implication": "Apparent uncompensated autumn Rt/Rbase,ref is inflated +10% to +28% (pushing normal Early O3 toward 2.70x warning band); online T-compensation mandatory",
+            "Metric_1": f"Flood viscosity = {mu_fl*1e3:.3f} mPa s ({fl_bias:+.1f}% vs 25 C)",
+            "Metric_2": f"Oct viscosity = {mu_au*1e3:.3f} mPa s ({au_bias:+.1f}% vs 25 C); ratio = {mu_au/mu_fl:.3f}x ({rel_shift:+.1f}%)",
+            "Metric_3": f"True Early O3 = {e_o3_corr:.2f}x (vs 2.33x app.); True Late O3 = {l_o3_corr:.2f}x (vs 10.31x app.)",
+            "Engineering_Implication": "Uncompensated autumn Rt/Rbase,ref is inflated +9.4% to +28.4%; online temperature-viscosity compensation is mandatory for cross-seasonal drift monitoring",
         })
     pd.DataFrame(audit_h_rows).to_csv(os.path.join(TBL_OUT, "Table_S1c_NLS_DePulsing_and_Viscosity_Audit.csv"), index=False, encoding="utf-8-sig")
 
