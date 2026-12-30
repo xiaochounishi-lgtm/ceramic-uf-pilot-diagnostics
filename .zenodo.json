@@ -1,7 +1,7 @@
 {
   "title": "Operational diagnostics from low-resolution PLC telemetry, state-anchored forecasting boundaries, and pure-process water-energy-carbon trade-offs in ceramic ultrafiltration (Datasets & Reproducible Code)",
   "upload_type": "software",
-  "description": "De-identified 2026 pilot hydraulic telemetry (25,998 1-min rows; 168 cycles; 148 backwash transitions), exploratory 3D-EEM/UV-Vis archives, episode-clustered 6-fold CV and dual out-of-distribution (OOD) prediction logs, 18 summary/audit CSV tables (mapped to Manuscript Tables 1-4 and Supplementary Tables S1-S16), 57 verified Elsevier-Harvard references, and portable Python scripts reproducing all diagnostics, ML benchmarks, 2D backwash water-energy-carbon phase maps, and figures.",
+  "description": "De-identified 2026 pilot hydraulic telemetry (25,998 1-min rows; 168 cycles; 148 backwash transitions), exploratory 3D-EEM/UV-Vis archives, episode-clustered 6-fold CV and dual out-of-distribution (OOD) prediction logs, 18 summary/audit CSV tables (mapped to Manuscript Tables 1-4 and Supplementary Tables S1-S16), 48 verified Elsevier-Harvard references, and portable Python scripts reproducing all diagnostics, ML benchmarks, 2D backwash water-energy-carbon phase maps, and figures.",
   "creators": [
     {
       "name": "Chen, Chunlin",
@@ -23,5 +23,5 @@
   ],
   "license": "MIT",
   "access_right": "open",
-  "version": "v1.3.1"
+  "version": "v1.3.2"
 }

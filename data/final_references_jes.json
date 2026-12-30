@@ -1,26 +1,6 @@
 {
   "list": [
     {
-      "key": "aduseigyamfi2019",
-      "authors": [
-        "Adusei-Gyamfi, J.",
-        "Ouddane, B.",
-        "Rietveld, L.C.",
-        "Cornard, J.",
-        "Criquet, J."
-      ],
-      "year": 2019,
-      "title": "Natural organic matter-cations complexation and its impact on water treatment: A critical review",
-      "journal": "Water Res.",
-      "volume": "160",
-      "pages": "130-147",
-      "doi": "10.1016/j.watres.2019.05.064",
-      "year_display": "2019",
-      "in_text": "Adusei-Gyamfi et al., 2019",
-      "narrative": "Adusei-Gyamfi et al. (2019)",
-      "bib": "Adusei-Gyamfi, J., Ouddane, B., Rietveld, L.C., Cornard, J., Criquet, J., 2019. Natural organic matter-cations complexation and its impact on water treatment: A critical review. Water Res. 160, 130-147. https://doi.org/10.1016/j.watres.2019.05.064"
-    },
-    {
       "key": "barber2021",
       "authors": [
         "Barber, R.F.",
@@ -236,30 +216,6 @@
       "in_text": "Deng et al., 2023",
       "narrative": "Deng et al. (2023)",
       "bib": "Deng, B., Deng, Y., Liu, M., Chen, Y., Wu, Q., Guo, H., 2023. Integrated models for prediction and global factors sensitivity analysis of ultrafiltration (UF) membrane fouling: statistics and machine learning approach. Sep. Purif. Technol. 313, 123326. https://doi.org/10.1016/j.seppur.2023.123326"
-    },
-    {
-      "key": "du2019jes",
-      "authors": [
-        "Du, P.",
-        "Li, X.",
-        "Yang, Y.",
-        "Su, Z.",
-        "Li, H.",
-        "Wang, N.",
-        "Guo, T.",
-        "Zhang, T.",
-        "Zhou, Z."
-      ],
-      "year": 2019,
-      "title": "Optimized coagulation pretreatment alleviates ultrafiltration membrane fouling: The role of floc properties and slow-mixing speed on mechanisms of chitosan-assisted coagulation",
-      "journal": "J. Environ. Sci.",
-      "volume": "82",
-      "pages": "82-92",
-      "doi": "10.1016/j.jes.2019.02.027",
-      "year_display": "2019",
-      "in_text": "Du et al., 2019",
-      "narrative": "Du et al. (2019)",
-      "bib": "Du, P., Li, X., Yang, Y., Su, Z., Li, H., Wang, N., et al., 2019. Optimized coagulation pretreatment alleviates ultrafiltration membrane fouling: The role of floc properties and slow-mixing speed on mechanisms of chitosan-assisted coagulation. J. Environ. Sci. 82, 82-92. https://doi.org/10.1016/j.jes.2019.02.027"
     },
     {
       "key": "garakani2025",
@@ -483,25 +439,6 @@
       "bib": "Jarvis, P.R., Carra, I., Jafari, M., Judd, S.J., 2022. Ceramic vs polymeric membrane implementation for potable water treatment. Water Res. 215, 118269. https://doi.org/10.1016/j.watres.2022.118269"
     },
     {
-      "key": "jermann2007",
-      "authors": [
-        "Jermann, D.",
-        "Pronk, W.",
-        "Meylan, S.",
-        "Boller, M."
-      ],
-      "year": 2007,
-      "title": "Interplay of different NOM fouling mechanisms during ultrafiltration for drinking water production",
-      "journal": "Water Res.",
-      "volume": "41",
-      "pages": "1713-1722",
-      "doi": "10.1016/j.watres.2006.12.030",
-      "year_display": "2007",
-      "in_text": "Jermann et al., 2007",
-      "narrative": "Jermann et al. (2007)",
-      "bib": "Jermann, D., Pronk, W., Meylan, S., Boller, M., 2007. Interplay of different NOM fouling mechanisms during ultrafiltration for drinking water production. Water Res. 41, 1713-1722. https://doi.org/10.1016/j.watres.2006.12.030"
-    },
-    {
       "key": "karniadakis2021",
       "authors": [
         "Karniadakis, G.E.",
@@ -574,51 +511,6 @@
       "bib": "Lakowicz, J.R., 2006. Principles of fluorescence spectroscopy, 3rd ed. Springer, New York. https://doi.org/10.1007/978-0-387-46312-4"
     },
     {
-      "key": "liang2021jes",
-      "authors": [
-        "Liang, H.",
-        "Huang, X.",
-        "Wang, H.",
-        "Xu, W.",
-        "Shi, B."
-      ],
-      "year": 2021,
-      "title": "The role of extracellular organic matter on the cyanobacteria ultrafiltration process",
-      "journal": "J. Environ. Sci.",
-      "volume": "110",
-      "pages": "12-20",
-      "doi": "10.1016/j.jes.2021.03.010",
-      "year_display": "2021",
-      "in_text": "Liang et al., 2021",
-      "narrative": "Liang et al. (2021)",
-      "bib": "Liang, H., Huang, X., Wang, H., Xu, W., Shi, B., 2021. The role of extracellular organic matter on the cyanobacteria ultrafiltration process. J. Environ. Sci. 110, 12-20. https://doi.org/10.1016/j.jes.2021.03.010"
-    },
-    {
-      "key": "liu2018jes",
-      "authors": [
-        "Liu, R.",
-        "Guo, T.",
-        "Ma, M.",
-        "Yan, M.",
-        "Qi, J.Y.",
-        "Hu, C.",
-        "Liu, G.",
-        "Liu, H.",
-        "Qu, J.",
-        "van der Meer, W."
-      ],
-      "year": 2019,
-      "title": "Preferential binding between intracellular organic matters and Al13 polymer to enhance coagulation performance",
-      "journal": "J. Environ. Sci.",
-      "volume": "76",
-      "pages": "1-11",
-      "doi": "10.1016/j.jes.2018.05.011",
-      "year_display": "2019",
-      "in_text": "Liu et al., 2019",
-      "narrative": "Liu et al. (2019)",
-      "bib": "Liu, R., Guo, T., Ma, M., Yan, M., Qi, J.Y., Hu, C., et al., 2019. Preferential binding between intracellular organic matters and Al13 polymer to enhance coagulation performance. J. Environ. Sci. 76, 1-11. https://doi.org/10.1016/j.jes.2018.05.011"
-    },
-    {
       "key": "lundberg2017",
       "authors": [
         "Lundberg, S.M.",
@@ -682,25 +574,6 @@
       "in_text": "Ma et al., 2020",
       "narrative": "Ma et al. (2020)",
       "bib": "Ma, B., Wu, S., Wang, B., Qi, Z., Bai, Y., Liu, H., et al., 2020. Influence of floc dynamic protection layer on alleviating ultrafiltration membrane fouling induced by humic substances. J. Environ. Sci. 90, 10-19. https://doi.org/10.1016/j.jes.2019.11.002"
-    },
-    {
-      "key": "ma2025jes",
-      "authors": [
-        "Ma, J.",
-        "Qin, L.",
-        "Zhang, K.",
-        "Huang, H."
-      ],
-      "year": 2026,
-      "title": "Natural organic colloid fouling of low pressure membranes under unfavorable interaction conditions",
-      "journal": "J. Environ. Sci.",
-      "volume": "164",
-      "pages": "250-259",
-      "doi": "10.1016/j.jes.2025.07.029",
-      "year_display": "2026",
-      "in_text": "Ma et al., 2026",
-      "narrative": "Ma et al. (2026)",
-      "bib": "Ma, J., Qin, L., Zhang, K., Huang, H., 2026. Natural organic colloid fouling of low pressure membranes under unfavorable interaction conditions. J. Environ. Sci. 164, 250-259. https://doi.org/10.1016/j.jes.2025.07.029"
     },
     {
       "key": "mansas2019",
@@ -890,51 +763,6 @@
       "bib": "Sandoval-García, V., Ruano, M.V., Alliet, M., Brepols, C., Comas, J., Harmand, J., et al., 2025. Modeling MBR fouling: A critical review analysis towards establishing a framework for good modeling practices. Water Res. 268, 122611. https://doi.org/10.1016/j.watres.2024.122611"
     },
     {
-      "key": "su2017",
-      "authors": [
-        "Su, Z.",
-        "Liu, T.",
-        "Yu, W.",
-        "Li, X.",
-        "Graham, N.J.D."
-      ],
-      "year": 2017,
-      "title": "Coagulation of surface water: Observations on the significance of biopolymers",
-      "journal": "Water Res.",
-      "volume": "126",
-      "pages": "144-152",
-      "doi": "10.1016/j.watres.2017.09.022",
-      "year_display": "2017",
-      "in_text": "Su et al., 2017",
-      "narrative": "Su et al. (2017)",
-      "bib": "Su, Z., Liu, T., Yu, W., Li, X., Graham, N.J.D., 2017. Coagulation of surface water: Observations on the significance of biopolymers. Water Res. 126, 144-152. https://doi.org/10.1016/j.watres.2017.09.022"
-    },
-    {
-      "key": "tan2024jes",
-      "authors": [
-        "Tan, X.",
-        "Kuang, K.",
-        "Li, J.",
-        "Lai, C.",
-        "Chen, Z.",
-        "Wang, Z.",
-        "Song, W.",
-        "Wu, Y.",
-        "Lin, D.",
-        "Du, X."
-      ],
-      "year": 2025,
-      "title": "Optimization of coagulation process and its influence on membrane fouling for Anaerobic-Anoxic-Oxic-Anoxic Membrane Bioreactor (A2OA-MBR)",
-      "journal": "J. Environ. Sci.",
-      "volume": "157",
-      "pages": "756-768",
-      "doi": "10.1016/j.jes.2024.12.006",
-      "year_display": "2025",
-      "in_text": "Tan et al., 2025",
-      "narrative": "Tan et al. (2025)",
-      "bib": "Tan, X., Kuang, K., Li, J., Lai, C., Chen, Z., Wang, Z., et al., 2025. Optimization of coagulation process and its influence on membrane fouling for anaerobic-anoxic-oxic-anoxic membrane bioreactor (A2OA-MBR). J. Environ. Sci. 157, 756-768. https://doi.org/10.1016/j.jes.2024.12.006"
-    },
-    {
       "key": "tang2019jes",
       "authors": [
         "Tang, S.",
@@ -961,29 +789,6 @@
       "in_text": "Vilén et al., 2022",
       "narrative": "Vilén et al. (2022)",
       "bib": "Vilén, A., Laurell, P., Vahala, R., 2022. Comparative life cycle assessment of activated carbon production from various raw materials. J. Environ. Manage. 324, 116356. https://doi.org/10.1016/j.jenvman.2022.116356"
-    },
-    {
-      "key": "villacorte2015",
-      "authors": [
-        "Villacorte, L.O.",
-        "Ekowati, Y.",
-        "Neu, T.R.",
-        "Kleijn, J.M.",
-        "Winters, H.",
-        "Amy, G.",
-        "Schippers, J.C.",
-        "Kennedy, M.D."
-      ],
-      "year": 2015,
-      "title": "Characterisation of algal organic matter produced by bloom-forming marine and freshwater algae",
-      "journal": "Water Res.",
-      "volume": "73",
-      "pages": "216-230",
-      "doi": "10.1016/j.watres.2015.01.028",
-      "year_display": "2015",
-      "in_text": "Villacorte et al., 2015",
-      "narrative": "Villacorte et al. (2015)",
-      "bib": "Villacorte, L.O., Ekowati, Y., Neu, T.R., Kleijn, J.M., Winters, H., Amy, G., et al., 2015. Characterisation of algal organic matter produced by bloom-forming marine and freshwater algae. Water Res. 73, 216-230. https://doi.org/10.1016/j.watres.2015.01.028"
     },
     {
       "key": "vince2008",
@@ -1099,26 +904,6 @@
     }
   ],
   "by_key": {
-    "aduseigyamfi2019": {
-      "key": "aduseigyamfi2019",
-      "authors": [
-        "Adusei-Gyamfi, J.",
-        "Ouddane, B.",
-        "Rietveld, L.C.",
-        "Cornard, J.",
-        "Criquet, J."
-      ],
-      "year": 2019,
-      "title": "Natural organic matter-cations complexation and its impact on water treatment: A critical review",
-      "journal": "Water Res.",
-      "volume": "160",
-      "pages": "130-147",
-      "doi": "10.1016/j.watres.2019.05.064",
-      "year_display": "2019",
-      "in_text": "Adusei-Gyamfi et al., 2019",
-      "narrative": "Adusei-Gyamfi et al. (2019)",
-      "bib": "Adusei-Gyamfi, J., Ouddane, B., Rietveld, L.C., Cornard, J., Criquet, J., 2019. Natural organic matter-cations complexation and its impact on water treatment: A critical review. Water Res. 160, 130-147. https://doi.org/10.1016/j.watres.2019.05.064"
-    },
     "barber2021": {
       "key": "barber2021",
       "authors": [
@@ -1335,30 +1120,6 @@
       "in_text": "Deng et al., 2023",
       "narrative": "Deng et al. (2023)",
       "bib": "Deng, B., Deng, Y., Liu, M., Chen, Y., Wu, Q., Guo, H., 2023. Integrated models for prediction and global factors sensitivity analysis of ultrafiltration (UF) membrane fouling: statistics and machine learning approach. Sep. Purif. Technol. 313, 123326. https://doi.org/10.1016/j.seppur.2023.123326"
-    },
-    "du2019jes": {
-      "key": "du2019jes",
-      "authors": [
-        "Du, P.",
-        "Li, X.",
-        "Yang, Y.",
-        "Su, Z.",
-        "Li, H.",
-        "Wang, N.",
-        "Guo, T.",
-        "Zhang, T.",
-        "Zhou, Z."
-      ],
-      "year": 2019,
-      "title": "Optimized coagulation pretreatment alleviates ultrafiltration membrane fouling: The role of floc properties and slow-mixing speed on mechanisms of chitosan-assisted coagulation",
-      "journal": "J. Environ. Sci.",
-      "volume": "82",
-      "pages": "82-92",
-      "doi": "10.1016/j.jes.2019.02.027",
-      "year_display": "2019",
-      "in_text": "Du et al., 2019",
-      "narrative": "Du et al. (2019)",
-      "bib": "Du, P., Li, X., Yang, Y., Su, Z., Li, H., Wang, N., et al., 2019. Optimized coagulation pretreatment alleviates ultrafiltration membrane fouling: The role of floc properties and slow-mixing speed on mechanisms of chitosan-assisted coagulation. J. Environ. Sci. 82, 82-92. https://doi.org/10.1016/j.jes.2019.02.027"
     },
     "garakani2025": {
       "key": "garakani2025",
@@ -1581,25 +1342,6 @@
       "narrative": "Jarvis et al. (2022)",
       "bib": "Jarvis, P.R., Carra, I., Jafari, M., Judd, S.J., 2022. Ceramic vs polymeric membrane implementation for potable water treatment. Water Res. 215, 118269. https://doi.org/10.1016/j.watres.2022.118269"
     },
-    "jermann2007": {
-      "key": "jermann2007",
-      "authors": [
-        "Jermann, D.",
-        "Pronk, W.",
-        "Meylan, S.",
-        "Boller, M."
-      ],
-      "year": 2007,
-      "title": "Interplay of different NOM fouling mechanisms during ultrafiltration for drinking water production",
-      "journal": "Water Res.",
-      "volume": "41",
-      "pages": "1713-1722",
-      "doi": "10.1016/j.watres.2006.12.030",
-      "year_display": "2007",
-      "in_text": "Jermann et al., 2007",
-      "narrative": "Jermann et al. (2007)",
-      "bib": "Jermann, D., Pronk, W., Meylan, S., Boller, M., 2007. Interplay of different NOM fouling mechanisms during ultrafiltration for drinking water production. Water Res. 41, 1713-1722. https://doi.org/10.1016/j.watres.2006.12.030"
-    },
     "karniadakis2021": {
       "key": "karniadakis2021",
       "authors": [
@@ -1672,51 +1414,6 @@
       "narrative": "Lakowicz (2006)",
       "bib": "Lakowicz, J.R., 2006. Principles of fluorescence spectroscopy, 3rd ed. Springer, New York. https://doi.org/10.1007/978-0-387-46312-4"
     },
-    "liang2021jes": {
-      "key": "liang2021jes",
-      "authors": [
-        "Liang, H.",
-        "Huang, X.",
-        "Wang, H.",
-        "Xu, W.",
-        "Shi, B."
-      ],
-      "year": 2021,
-      "title": "The role of extracellular organic matter on the cyanobacteria ultrafiltration process",
-      "journal": "J. Environ. Sci.",
-      "volume": "110",
-      "pages": "12-20",
-      "doi": "10.1016/j.jes.2021.03.010",
-      "year_display": "2021",
-      "in_text": "Liang et al., 2021",
-      "narrative": "Liang et al. (2021)",
-      "bib": "Liang, H., Huang, X., Wang, H., Xu, W., Shi, B., 2021. The role of extracellular organic matter on the cyanobacteria ultrafiltration process. J. Environ. Sci. 110, 12-20. https://doi.org/10.1016/j.jes.2021.03.010"
-    },
-    "liu2018jes": {
-      "key": "liu2018jes",
-      "authors": [
-        "Liu, R.",
-        "Guo, T.",
-        "Ma, M.",
-        "Yan, M.",
-        "Qi, J.Y.",
-        "Hu, C.",
-        "Liu, G.",
-        "Liu, H.",
-        "Qu, J.",
-        "van der Meer, W."
-      ],
-      "year": 2019,
-      "title": "Preferential binding between intracellular organic matters and Al13 polymer to enhance coagulation performance",
-      "journal": "J. Environ. Sci.",
-      "volume": "76",
-      "pages": "1-11",
-      "doi": "10.1016/j.jes.2018.05.011",
-      "year_display": "2019",
-      "in_text": "Liu et al., 2019",
-      "narrative": "Liu et al. (2019)",
-      "bib": "Liu, R., Guo, T., Ma, M., Yan, M., Qi, J.Y., Hu, C., et al., 2019. Preferential binding between intracellular organic matters and Al13 polymer to enhance coagulation performance. J. Environ. Sci. 76, 1-11. https://doi.org/10.1016/j.jes.2018.05.011"
-    },
     "lundberg2017": {
       "key": "lundberg2017",
       "authors": [
@@ -1781,25 +1478,6 @@
       "in_text": "Ma et al., 2020",
       "narrative": "Ma et al. (2020)",
       "bib": "Ma, B., Wu, S., Wang, B., Qi, Z., Bai, Y., Liu, H., et al., 2020. Influence of floc dynamic protection layer on alleviating ultrafiltration membrane fouling induced by humic substances. J. Environ. Sci. 90, 10-19. https://doi.org/10.1016/j.jes.2019.11.002"
-    },
-    "ma2025jes": {
-      "key": "ma2025jes",
-      "authors": [
-        "Ma, J.",
-        "Qin, L.",
-        "Zhang, K.",
-        "Huang, H."
-      ],
-      "year": 2026,
-      "title": "Natural organic colloid fouling of low pressure membranes under unfavorable interaction conditions",
-      "journal": "J. Environ. Sci.",
-      "volume": "164",
-      "pages": "250-259",
-      "doi": "10.1016/j.jes.2025.07.029",
-      "year_display": "2026",
-      "in_text": "Ma et al., 2026",
-      "narrative": "Ma et al. (2026)",
-      "bib": "Ma, J., Qin, L., Zhang, K., Huang, H., 2026. Natural organic colloid fouling of low pressure membranes under unfavorable interaction conditions. J. Environ. Sci. 164, 250-259. https://doi.org/10.1016/j.jes.2025.07.029"
     },
     "mansas2019": {
       "key": "mansas2019",
@@ -1988,51 +1666,6 @@
       "narrative": "Sandoval-García et al. (2025)",
       "bib": "Sandoval-García, V., Ruano, M.V., Alliet, M., Brepols, C., Comas, J., Harmand, J., et al., 2025. Modeling MBR fouling: A critical review analysis towards establishing a framework for good modeling practices. Water Res. 268, 122611. https://doi.org/10.1016/j.watres.2024.122611"
     },
-    "su2017": {
-      "key": "su2017",
-      "authors": [
-        "Su, Z.",
-        "Liu, T.",
-        "Yu, W.",
-        "Li, X.",
-        "Graham, N.J.D."
-      ],
-      "year": 2017,
-      "title": "Coagulation of surface water: Observations on the significance of biopolymers",
-      "journal": "Water Res.",
-      "volume": "126",
-      "pages": "144-152",
-      "doi": "10.1016/j.watres.2017.09.022",
-      "year_display": "2017",
-      "in_text": "Su et al., 2017",
-      "narrative": "Su et al. (2017)",
-      "bib": "Su, Z., Liu, T., Yu, W., Li, X., Graham, N.J.D., 2017. Coagulation of surface water: Observations on the significance of biopolymers. Water Res. 126, 144-152. https://doi.org/10.1016/j.watres.2017.09.022"
-    },
-    "tan2024jes": {
-      "key": "tan2024jes",
-      "authors": [
-        "Tan, X.",
-        "Kuang, K.",
-        "Li, J.",
-        "Lai, C.",
-        "Chen, Z.",
-        "Wang, Z.",
-        "Song, W.",
-        "Wu, Y.",
-        "Lin, D.",
-        "Du, X."
-      ],
-      "year": 2025,
-      "title": "Optimization of coagulation process and its influence on membrane fouling for Anaerobic-Anoxic-Oxic-Anoxic Membrane Bioreactor (A2OA-MBR)",
-      "journal": "J. Environ. Sci.",
-      "volume": "157",
-      "pages": "756-768",
-      "doi": "10.1016/j.jes.2024.12.006",
-      "year_display": "2025",
-      "in_text": "Tan et al., 2025",
-      "narrative": "Tan et al. (2025)",
-      "bib": "Tan, X., Kuang, K., Li, J., Lai, C., Chen, Z., Wang, Z., et al., 2025. Optimization of coagulation process and its influence on membrane fouling for anaerobic-anoxic-oxic-anoxic membrane bioreactor (A2OA-MBR). J. Environ. Sci. 157, 756-768. https://doi.org/10.1016/j.jes.2024.12.006"
-    },
     "tang2019jes": {
       "key": "tang2019jes",
       "authors": [
@@ -2060,29 +1693,6 @@
       "in_text": "Vilén et al., 2022",
       "narrative": "Vilén et al. (2022)",
       "bib": "Vilén, A., Laurell, P., Vahala, R., 2022. Comparative life cycle assessment of activated carbon production from various raw materials. J. Environ. Manage. 324, 116356. https://doi.org/10.1016/j.jenvman.2022.116356"
-    },
-    "villacorte2015": {
-      "key": "villacorte2015",
-      "authors": [
-        "Villacorte, L.O.",
-        "Ekowati, Y.",
-        "Neu, T.R.",
-        "Kleijn, J.M.",
-        "Winters, H.",
-        "Amy, G.",
-        "Schippers, J.C.",
-        "Kennedy, M.D."
-      ],
-      "year": 2015,
-      "title": "Characterisation of algal organic matter produced by bloom-forming marine and freshwater algae",
-      "journal": "Water Res.",
-      "volume": "73",
-      "pages": "216-230",
-      "doi": "10.1016/j.watres.2015.01.028",
-      "year_display": "2015",
-      "in_text": "Villacorte et al., 2015",
-      "narrative": "Villacorte et al. (2015)",
-      "bib": "Villacorte, L.O., Ekowati, Y., Neu, T.R., Kleijn, J.M., Winters, H., Amy, G., et al., 2015. Characterisation of algal organic matter produced by bloom-forming marine and freshwater algae. Water Res. 73, 216-230. https://doi.org/10.1016/j.watres.2015.01.028"
     },
     "vince2008": {
       "key": "vince2008",

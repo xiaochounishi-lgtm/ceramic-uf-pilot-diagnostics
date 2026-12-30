@@ -185,8 +185,10 @@ def plot_figure_3():
     for p in PROC_ORDER:
         m = oa["proc"] == p
         yerr = np.vstack([np.clip(rt_et[m] - rt_lo[m], 0, None), np.clip(rt_hi[m] - rt_et[m], 0, None)])
-        ax.errorbar(rt_t[m], rt_et[m], yerr=yerr, fmt="o", ms=3.8, color=PAL[p], ecolor=PAL[p],
-                    elinewidth=0.48, alpha=0.58, capsize=0, label=PROC_LABELS[p])
+        ax.errorbar(rt_t[m], rt_et[m], yerr=yerr, fmt="none", ecolor=PAL[p],
+                    elinewidth=0.38, alpha=0.34, capsize=0, zorder=2)
+        ax.scatter(rt_t[m], rt_et[m], s=15, color=PAL[p], alpha=0.82, edgecolors="white", lw=0.3,
+                   label=PROC_LABELS[p], zorder=4)
     lims_r = [2.5, 68]
     ax.plot(lims_r, lims_r, "k--", lw=1.0)
     format_clean_log(ax, axis="both", ticks=(3, 5, 10, 20, 40, 60))
@@ -227,7 +229,7 @@ def plot_figure_3():
                 ha="center", va="bottom", fontsize=4.65,
                 fontweight="bold" if idx_b == len(comp_models) - 1 else "normal",
                 color="#1F5A96" if idx_b == len(comp_models) - 1 else "#111827")
-    ax.text(0.98, 0.96, "Bar labels: MAE ($R^2$)\nZero-Drift beats all 24 ML\nmodels in Episode-Clustered CV",
+    ax.text(0.98, 0.96, "Bar labels: MAE ($R^2$)\nZero-Drift beats all 24 ML\nconfigs in Episode-Clustered CV",
             transform=ax.transAxes, ha="right", va="top", fontsize=5.15, color="#1F5A96", fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.18", fc="#EFF6FF", ec="#93C5FD", lw=0.6))
     ax.set_xticks(x_m); ax.set_xticklabels([m[0] for m in comp_models], fontsize=5.2)
@@ -502,7 +504,7 @@ def plot_figure_5():
                     "Drop State (4f): $\\Delta$MAE +0.95\n"
                     "Drop Doses (3f): $\\Delta$MAE +0.81\n"
                     "Drop Kinetics (6f): $\\Delta$MAE 0.00\n"
-                    "(7-Feat OOD $R^2$=0.913!)",
+                    "(7-Feat OOD $R^2$=0.913)",
                     transform=axes[0, 1].transAxes, ha="right", va="bottom", fontsize=4.85, color="#0F5C49",
                     bbox=dict(boxstyle="round,pad=0.16", fc="#ECFDF5", ec="#A7F3D0", lw=0.6, alpha=0.94))
 
@@ -620,9 +622,9 @@ def plot_figure_6():
     cb.set_label(r"Peak $R_t$ (10$^{12}$ m$^{-1}$)", fontsize=6.4)
     cb.ax.tick_params(labelsize=6.1)
     ax.set_xlabel(r"Pure-Process Carbon (g CO$_2$-eq m$^{-3}$, 25 L / 20 Wh)")
-    ax.set_ylabel(r"Conserving Net Productivity (m$^3$ d$^{-1}$)")
+    ax.set_ylabel(r"Mass-Balance Net Productivity (m$^3$ d$^{-1}$)")
     ax.set_xlim(40, 88); ax.set_ylim(10.8, 32.6)
-    ax.set_title("Conserving Pareto & Same-Space Rules (25 L, 20 Wh)", pad=10)
+    ax.set_title("Mass-Balance Pareto & Same-Space Rules (25 L, 20 Wh)", pad=10)
 
     # --- Panel b: PURE PACl DUAL-AXIS 2D (E_bw, eta_p) PHASE MAP (NO CROSS-REGIME CLUTTER!) ---
     ax = axes[0, 1]
@@ -728,7 +730,7 @@ def plot_figure_6():
             fontsize=4.75, fontweight="bold", color="#1F5A96",
             bbox=dict(boxstyle="round,pad=0.09", fc="white", ec="#BFDBFE", lw=0.5, alpha=0.92))
 
-    ax.text(7.75, 76, "Late-O$_3$ Single Episode (n=21):\nMed. 10.31$\\times$ (8.60$\\times$ T-adj.)\n$\\eta_R$=18.8% despite $\\eta_{\\mathrm{cyc}}$=91.2%\n(denominator dominance;\nno universal ROC cutoff)",
+    ax.text(7.75, 76, "Late-O$_3$ Single Episode (n=21):\nMed. 10.31$\\times$ (8.60$\\times$ T-adj.)\n$\\eta_R$=18.8% despite $\\eta_{\\mathrm{cyc}}$=91.2%\n(denominator-dominated\nstripping regime)",
             va="top", ha="left", fontsize=4.8, fontweight="bold", color="#B91C1C",
             bbox=dict(boxstyle="round,pad=0.14", fc="#FEF2F2", ec="#FECACA", lw=0.55, alpha=0.92))
     ax.annotate("Post-overload\nflush (seg 301, 88%)", xy=(19.3, 88.4), xytext=(9.2, 92.5),

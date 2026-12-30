@@ -765,7 +765,7 @@ s11_rows = [
         "Pilot_Dose_or_SEC": f"{sec_lo:.4f}–{sec_hi:.4f} kWh m-3 (V_bw=25 L, E_bw=20 Wh)",
         "Literature_EF_Range": "0.5366 kg CO2-eq kWh-1 (GD 0.4403, NCh 0.6776)",
         "Carbon_Intensity_g_CO2_m3": f"{co2_nat_lo:.1f}–{co2_nat_hi:.1f} (SA-MRML-ET 15–45 Wh: {dnat_lo:+.1f} to {dnat_hi:+.1f}; 90 Wh high-head: {dnat_90:+.1f}; Fixed 60m Late-O3: {late_f60_dnat:+.1f})",
-        "Scope_and_Basis": "Scope 2; measured pilot PLC + Eq. (9) conserving sums (MEE and NBS, 2024)",
+        "Scope_and_Basis": "Scope 2; measured pilot PLC + Eq. (8) mass-balance sums (MEE and NBS, 2024)",
     },
     {
         "Emission_Component": "On-site Ozone Generation + Destruction (Scope 2, Air/O2 Feed)",
@@ -796,7 +796,7 @@ s11_rows = [
         "Regime": "Flood PACl+sPAC (10 mg L-1 sPAC, Fixed 60m)",
         "Pilot_Dose_or_SEC": f"NetRec drop {ps_act_25['NetRec']:.2f}%->{ps_60_25['NetRec']:.2f}% (25 L) / {ps_act_50['NetRec']:.2f}%->{ps_60_50['NetRec']:.2f}% (50 L)",
         "Literature_EF_Range": "1.8–12.8 kg CO2-eq kg-1 sPAC",
-        "Carbon_Intensity_g_CO2_m3": f"+{spac_loss_lo:.1f} to +{spac_loss_hi:.1f} (same order as hydraulic Scope 2 shift!)",
+        "Carbon_Intensity_g_CO2_m3": f"+{spac_loss_lo:.1f} to +{spac_loss_hi:.1f} (comparable to hydraulic Scope 2 shift)",
         "Scope_and_Basis": "Scope 3 marginal penalty per m3 net permeate due to higher backwash rejection",
     },
     {

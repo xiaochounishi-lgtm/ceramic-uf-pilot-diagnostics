@@ -704,8 +704,9 @@ for i_s, r_s in short_10.iterrows():
     p60_s = float(r25_s * np.exp(np.clip(pm60[0], -1.0, 2.5)))
     p90_s = float(r25_s * np.exp(np.clip(pm90[0], -1.0, 2.5)))
     p110_s = float(r25_s * np.exp(np.clip(pm110[0], -1.0, 2.5)))
+    p_lbl_s = {"PAC": "PACl", "PAC+sPAC": "PACl+sPAC", "O3": "O3"}.get(r_s["proc"], r_s["proc"])
     ew_rows.append({
-        "Seg_ID": sid_s, "Regime": r_s["proc"], "Dur_min": int(r_s["dur_min"]),
+        "Seg_ID": sid_s, "Regime": p_lbl_s, "Dur_min": int(r_s["dur_min"]),
         "Rt_25": round(r25_s, 2), "Rt_act_end": round(float(r_s["rt_act"]), 2),
         "Pred_Rt60_OOF": round(p60_s, 2), "Pred_Rt90_OOF": round(p90_s, 2), "Pred_Rt110_OOF": round(p110_s, 2),
     })

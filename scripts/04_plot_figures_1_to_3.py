@@ -121,12 +121,12 @@ def plot_figure_1(plc, cyc):
     ax_a.set_xlim(0, 100); ax_a.set_ylim(0, 46)
     ax_a.axis("off")
     ax_a.text(-0.01, 1.02, "a", transform=ax_a.transAxes, fontsize=10.5, fontweight="bold", va="bottom")
-    ax_a.text(2.4, 44.3, "Pilot Process Train (P&ID), Low-Resolution PLC Diagnostics, Episode-Clustered ML & Conserving Energy Framework",
-              fontsize=7.6, fontweight="bold", color="#1A2433", va="center")
+    ax_a.text(2.4, 44.3, "Pilot Process Train (P&ID), Low-Resolution PLC Diagnostics, Episode-Clustered ML & Mass-Balance Energy Framework",
+              fontsize=7.5, fontweight="bold", color="#1A2433", va="center")
 
-    # Compact top P&ID schematic ribbon (directly answers R1-M3!)
+    # Compact top P&ID schematic ribbon
     pid_nodes = [
-        (1.0,  15.2, "Raw Pearl River\n(24–1,454 NTU)", "#EFF6FF", "#1F5A96"),
+        (1.0,  15.2, "Raw Pearl River\n(13.2–2,264 NTU)", "#EFF6FF", "#1F5A96"),
         (18.5, 19.8, "Full-Scale Coag.–Sed.\nBasin (Clarified Feed)", "#E0F2FE", "#0369A1"),
         (40.6, 18.8, "Inline Pilot Dosing\nPACl / PACl+sPAC / O$_3$", "#EDF7F4", "#1A8F73"),
         (61.7, 17.5, "Fixed-Speed Pump\n(Unlogged Header)", "#FEF3C7", "#B45309"),
@@ -167,13 +167,13 @@ def plot_figure_1(plc, cyc):
         "Shakou WTP (18.05 eq. days)\n• PACl & PACl+sPAC (Flood)\n• O$_3$ Early & Late (Autumn)\n25,998 1-min PLC rows\n168 cycles | 148 BWs\n360 perm. grabs (<1 NTU)",
         "#F0F5FA", "#1F5A96")
     box(26.3, y0, 22.2, bh, "2. Dual-Channel Hydraulics",
-        "Coarse TMP (10 kPa) + Q:\n• $L_p$ up to 2.2$\\times$ vs TMP\n• De-pulsed NLS $R^2$ 0.90–0.98\n• Header/valve cycling (3–4m)\n• Raw EEM (SI Fig. S1a–f;\n  no unfiltered IFE claims)",
+        "Coarse TMP (10 kPa) + Q:\n• $L_p$ up to 2.2$\\times$ vs TMP\n• De-pulsed NLS $R^2$ 0.90–0.98\n• Header/valve cycling (3–4m)\n• Qualitative raw 3D-EEM\n  archived in SI (Fig. S1)",
         "#EDF7F4", "#1A8F73")
     box(51.8, y0, 22.0, bh, "3. Episode-Clustered ML",
-        "13 Feat. | Symmetric 300/8/3\n• $R_{t,110}$ Ep-CV: 0.838 ($R^2_\\Delta$ +0.52)\n• Mondrian $L\\geq R_{t,25}$: 94.9%\n• 2nd OOD: 0.761 ($R^2_\\Delta$ +0.48)\n• Pre-BW: Zero-Drift wins\n  both CV (0.73) & OOD (0.91)",
+        "13 Feat. | Symmetric 300/8/3\n• $R_{t,110}$ Ep-CV: 0.838 ($R^2_\\Delta$ +0.52)\n• Mondrian $L\\geq R_{t,25}$: 94.9%\n• 2nd OOD: 0.761 ($R^2_\\Delta$ +0.48)\n• Pre-BW: Zero-Drift wins\n  CV (0.73) & OOD (0.91)",
         "#F6F0F8", "#7A287B")
-    box(77.0, y0, 22.0, bh, "4. Conserving Trade-Offs",
-        f"Physical Basis: 25 L, 20 Wh\n• Same-space rules match ML\n• 2D ($V_{{\\mathrm{{bw}}}},E_{{\\mathrm{{bw}}}}$) & {ph_ebw_wh:.1f} Wh\n  ({ph_ebw_m2:.2f} Wh m$^{{-2}}$) break-even\n• Scope 3 sPAC (9–128 g CO$_2$)\n• T-adjusted drift (no ROC)",
+    box(77.0, y0, 22.0, bh, "4. Water–Energy–Carbon",
+        f"Physical Basis: 25 L, 20 Wh\n• Same-space rules match ML\n• 2D ($V_{{\\mathrm{{bw}}}},E_{{\\mathrm{{bw}}}}$) & {ph_ebw_wh:.1f} Wh\n  ({ph_ebw_m2:.2f} Wh m$^{{-2}}$) break-even\n• Scope 3 sPAC (9–128 g CO$_2$)\n• T-adjusted state-space drift",
         "#FDF3EC", "#D55E00")
 
     arrow(23.4, y0 + bh * 0.45, 25.9, y0 + bh * 0.45)
@@ -231,12 +231,13 @@ def plot_figure_1(plc, cyc):
     ax_c.set_title(r"Cycle Zoom (O$_3$, Seg 437, 167 min): Plateau vs $L_p$", pad=8)
     ax_c.legend([l1, l2], [l1.get_label(), l2.get_label()], loc="upper right", fontsize=6.15)
     ax_c.axvspan(1, 25, color="#D9EFE9", alpha=0.58, zorder=0)
-    ax_c.annotate("25-min Early Window\n(min 2–17 flat 220 kPa,\n$L_p$: 34.3$\\rightarrow$28.6)", xy=(25.5, 204), xytext=(58, 200),
-                  ha="left", va="center", fontsize=5.6, color="#0F5C49", fontweight="bold",
+    ax_c.annotate("25-min Early Window\n(min 1–25 $L_p$: 34.3$\\rightarrow$28.6;\nmin 2–17 flat 220 kPa)", xy=(25.5, 204), xytext=(58, 200),
+                  ha="left", va="center", fontsize=5.45, color="#0F5C49", fontweight="bold",
                   bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#A7D7C5", lw=0.6, alpha=0.94),
                   arrowprops=dict(arrowstyle="-|>", color="#0F5C49", lw=0.95, shrinkA=2, shrinkB=2))
-    ax_c.annotate("1-min sensor blip\n(min 52, 210 kPa)", xy=(52, 210), xytext=(72, 216),
-                  ha="left", va="center", fontsize=5.15, color="#4B5563",
+    ax_c.annotate("1-min sensor blip\n(min 52, 210 kPa)", xy=(52, 210), xytext=(36, 246),
+                  ha="left", va="center", fontsize=5.1, color="#4B5563",
+                  bbox=dict(boxstyle="round,pad=0.13", fc="white", ec="#E5E7EB", lw=0.5, alpha=0.92),
                   arrowprops=dict(arrowstyle="->", color="#6B7280", lw=0.75))
 
     save_fig(fig, "Figure_1")
@@ -308,28 +309,34 @@ def plot_figure_2(plc, cyc, bw):
                     capprops=dict(color="#4B5563", lw=0.9))
     for i, patch in enumerate(bp["boxes"]):
         patch.set_facecolor(PAL[PROC_ORDER[i]]); patch.set_alpha(0.28); patch.set_edgecolor(PAL[PROC_ORDER[i]]); patch.set_linewidth(1.0)
+    y_lbl_pos = [2.56, 2.15, 1.50]
     for i, vals in enumerate(data_b):
         jit = rng.normal(0, 0.055, size=len(vals))
-        ax.scatter(np.full(len(vals), i) + jit, vals, s=11, color=PAL[PROC_ORDER[i]], alpha=0.58, edgecolors="none", zorder=4)
+        xs_sc = np.full(len(vals), i) + jit
+        ax.scatter(xs_sc, vals, s=11, color=PAL[PROC_ORDER[i]], alpha=0.62, edgecolors="none", zorder=3)
+        if i == 1:
+            idx_max = int(np.argmax(vals))
+            ax.annotate("seg 297 (3.80)", xy=(xs_sc[idx_max], vals[idx_max]), xytext=(1.32, 3.74),
+                        ha="left", va="center", fontsize=5.0, color=PAL["PAC+sPAC"], fontweight="bold", zorder=6,
+                        bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.90),
+                        arrowprops=dict(arrowstyle="->", color=PAL["PAC+sPAC"], lw=0.75))
         med = np.median(vals)
-        q75 = np.percentile(vals, 75)
-        y_lbl = max(q75 + 0.22, med + 0.42) if i < 2 else 1.52
-        ax.text(i, y_lbl, rf"$\beta$={med:.3f}" + f"\n(n={len(vals)})", ha="center", va="bottom",
-                fontsize=5.8, fontweight="bold", color="#111827",
-                bbox=dict(boxstyle="round,pad=0.13", fc="white", ec="none", alpha=0.88))
+        ax.text(i, y_lbl_pos[i], rf"$\beta$={med:.3f}" + f"\n(n={len(vals)})", ha="center", va="bottom",
+                fontsize=5.75, fontweight="bold", color="#111827", zorder=6,
+                bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="#E5E7EB", lw=0.4, alpha=0.94))
         ax.text(i, -0.58, f"$k_v$={kv_meds[i]:.3f} | {tmp_rats[i]:.1f}$\\times$TMP\n$R^2$={r2_meds[i]:.2f}$\\rightarrow${r2_dep_meds[i]:.2f} (5m)",
-                ha="center", va="bottom", fontsize=5.15, color="#374151",
+                ha="center", va="bottom", fontsize=5.15, color="#374151", zorder=6,
                 bbox=dict(boxstyle="round,pad=0.12", fc="#F9FAFB", ec="#E5E7EB", lw=0.5))
 
-    ax.axhline(1.0, color="#374151", ls="--", lw=0.95)
-    ax.text(2.49, 1.06, r"Linear ($\beta$=1.0)", ha="right", va="bottom", fontsize=5.6, color="#374151",
-            bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.86))
-    ax.text(-0.46, 3.92, r"Uncensored (0.05–3.80; 5m de-pulsed $R^2$)", ha="left", va="top", fontsize=5.3, color="#1F5A96", style="italic")
-    ax.text(2.47, 3.55, r"$k_v$: $10^{12}$ m$^{-1}$ (L m$^{-2}$)$^{-1}$", ha="right", va="top", fontsize=5.15, color="#374151",
+    ax.axhline(1.0, color="#374151", ls="--", lw=0.95, zorder=2)
+    ax.text(2.49, 1.09, r"Linear ($\beta$=1.0)", ha="right", va="bottom", fontsize=5.5, color="#374151", zorder=6,
+            bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.92))
+    ax.text(-0.46, 4.28, r"Uncensored (0.05–3.80; 5m de-pulsed $R^2$)", ha="left", va="top", fontsize=5.25, color="#1F5A96", style="italic", zorder=6)
+    ax.text(2.47, 3.22, r"$k_v$: $10^{12}$ m$^{-1}$ (L m$^{-2}$)$^{-1}$", ha="right", va="top", fontsize=5.1, color="#374151", zorder=6,
             bbox=dict(boxstyle="round,pad=0.10", fc="#F9FAFB", ec="#E5E7EB", lw=0.45))
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(PROC_SHORT)
     ax.set_ylabel(r"Full-Cycle Native NLS $\beta$ (All n=168, Unclipped)")
-    ax.set_ylim(-0.68, 4.05); ax.set_xlim(-0.52, 2.54)
+    ax.set_ylim(-0.68, 4.38); ax.set_xlim(-0.52, 2.54)
     ax.set_title(r"Uncensored NLS $\Delta R_t = \alpha v^\beta$ & 5-min De-Pulsed $R^2$", pad=8)
 
     # --- Panel c: Non-zero Reverse-TMP vs Stripping (n=121 detected pulses) ---
@@ -340,9 +347,9 @@ def plot_figure_2(plc, cyc, bw):
         sub = bw_nz[bw_nz.proc == p]
         ax.scatter(sub["bw_neg_tmp_peak_kPa"], 100.0 * sub["Res_drop_frac"],
                    s=21, alpha=0.75, color=PAL[p], edgecolors="white", lw=0.4, label=f"{PROC_LABELS[p]} (n={len(sub)})")
-    ax.annotate("Late-Autumn O$_3$\nHardened (14–21%)", xy=(175, 19), xytext=(228, 7),
-                fontsize=6.0, color=PAL["O3"], fontweight="bold",
-                bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.88),
+    ax.annotate("Late-Autumn O$_3$\nHardened (14–21%)", xy=(180, 18), xytext=(228, 38),
+                fontsize=5.85, color=PAL["O3"], fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="none", alpha=0.90),
                 arrowprops=dict(arrowstyle="->", color=PAL["O3"], lw=0.95))
     ax.annotate("High Reverse-TMP\nRelease (365–440 kPa)", xy=(380, 81), xytext=(298, 92),
                 fontsize=5.9, color=PAL["PAC+sPAC"], fontweight="bold",
@@ -354,7 +361,8 @@ def plot_figure_2(plc, cyc, bw):
     ax.set_xlabel("1-min Sampled Reverse-TMP (kPa)")
     ax.set_ylabel("Resistance Stripping Fraction (%)")
     ax.set_xlim(95, 475); ax.set_ylim(0, 108)
-    ax.legend(loc="lower right", fontsize=5.9, bbox_to_anchor=(1.0, 0.16))
+    ax.legend(loc="lower right", fontsize=5.65, bbox_to_anchor=(0.99, 0.02),
+              frameon=True, facecolor="white", edgecolor="#E5E7EB", framealpha=0.95)
     ax.set_title("1-min Sampled Reverse-TMP vs Resistance Release", pad=8)
 
     # --- Panel d: State-space continuity across all 148 backwashes (ZERO circular 7.05x ROC!) ---

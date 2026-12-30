@@ -15,7 +15,7 @@ Audit_Block,Target_Model,R2,R2_Delta,RMSE,MAE
 "Multi-Horizon H=110 min (Episode-Clustered CV, n=158)",Rt_110 (10^12 m-1) [SA-MRML-ET],0.838,0.521,3.5716,2.2474
 "Multi-Horizon H=110 min (Episode-Clustered CV, n=158)",Rt_110 (10^12 m-1) [SA-MRML-Ridge],0.804,0.421,3.9285,2.4098
 "Multi-Horizon H=110 min (Episode-Clustered CV, n=158)",E_pump_110 (kWh) [V_hat * e_spec_ET],0.722,,0.0142,0.0103
-Short-Cycle 25-min OOF Early Warning (Leave-Own-Run-Out),"Seg 200 (PAC, dur=54m): Rt,25=12.67 -> Obs end=20.41",15.27,17.73,18.19,-2.68
+Short-Cycle 25-min OOF Early Warning (Leave-Own-Run-Out),"Seg 200 (PACl, dur=54m): Rt,25=12.67 -> Obs end=20.41",15.27,17.73,18.19,-2.68
 Short-Cycle 25-min OOF Early Warning (Leave-Own-Run-Out),"Seg 283 (PAC+sPAC, dur=52m): Rt,25=12.95 -> Obs end=18.44",18.36,20.37,21.99,1.93
 Short-Cycle 25-min OOF Early Warning (Leave-Own-Run-Out),"Seg 299 (PAC+sPAC, dur=87m): Rt,25=47.82 -> Obs end=56.14",69.14,88.72,99.41,32.58
 "Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",V_set (m3) [SA-ARML-ET + cyc_set],0.66,0.549,0.386,0.3055
