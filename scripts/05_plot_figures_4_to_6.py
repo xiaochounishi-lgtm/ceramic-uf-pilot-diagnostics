@@ -212,7 +212,10 @@ def plot_figure_3():
     w_rf = w_df[(w_df.Task == "B1_PostBW_Rt2") & (w_df.Model_B == "Direct-Log-RF")].iloc[0]
     w_zd = w_df[(w_df.Task == "B1_PostBW_Rt2") & (w_df.Model_A == "SA-MRML-RF") & (w_df.Model_B == "Zero-Drift Baseline")].iloc[0]
     ax.plot([2, 2, 5, 5], [2.42, 2.54, 2.54, 2.42], color="#7A287B", lw=0.95)
-    ax.text(3.5, 2.58, rf"{w_rf.Delta_MAE_pct:+.1f}% vs Direct-RF" + f"\n(cycle $p={w_rf.Cycle_p_Holm:.1e}$, run $p={w_rf.RunCluster_p_Holm:.2f}$)",
+    c_exp = int(np.floor(np.log10(w_rf.Cycle_p_Holm)))
+    c_man = w_rf.Cycle_p_Holm / (10.0 ** c_exp)
+    ax.text(3.5, 2.58, rf"{w_rf.Delta_MAE_pct:+.1f}% vs Direct-RF" + "\n"
+            + rf"(cycle $p = {c_man:.1f}\times 10^{{{c_exp}}}$, run $p = {w_rf.RunCluster_p_Holm:.2f}$)",
             ha="center", va="bottom", fontsize=5.15, fontweight="bold", color="#7A287B")
     ax.text(6.45, 1.88, f"vs Zero-Drift:\nrun $p$={w_zd.RunCluster_p_Holm:.2f} (n.s.)",
             ha="center", va="bottom", fontsize=5.1, color="#1F5A96", style="italic")
@@ -394,10 +397,14 @@ def plot_figure_4():
     r_all   = [get_mh("H=60 min (all dur", "Rt_60"), get_mh("H=90 min (all dur", "Rt_90"), r_core[2]]
     r_ridge = [get_mh(f"H={H} min (6-Fold", f"Rt_{H} (10^12 m-1) [SA-MRML-Ridge]") for H in (60, 90, 110)]
 
-    b1 = ax.bar(x_h - 1.5*wh, v_core,  width=wh, color="#1F5A96", edgecolor="#111827", lw=0.5, label=r"$V_H$ SA-ARML-ET (n=158)")
-    b2 = ax.bar(x_h - 0.5*wh, r_core,  width=wh, color="#7A287B", edgecolor="#111827", lw=0.5, label=r"$R_{t,H}$ SA-MRML-ET (n=158)")
-    b3 = ax.bar(x_h + 0.5*wh, r_all,   width=wh, color="#1A8F73", edgecolor="#111827", lw=0.5, hatch="///", label=r"$R_{t,H}$ incl. short (n=164/160)")
-    b4 = ax.bar(x_h + 1.5*wh, r_ridge, width=wh, color="#E69F00", edgecolor="#111827", lw=0.5, label=r"$R_{t,H}$ SA-MRML-Ridge")
+    x_pos1 = np.array([0 - 1.5*wh, 1 - 1.5*wh, 2 - 1.0*wh])
+    x_pos2 = np.array([0 - 0.5*wh, 1 - 0.5*wh, 2 + 0.0*wh])
+    x_pos3 = np.array([0 + 0.5*wh, 1 + 0.5*wh])
+    x_pos4 = np.array([0 + 1.5*wh, 1 + 1.5*wh, 2 + 1.0*wh])
+    b1 = ax.bar(x_pos1, v_core,  width=wh, color="#1F5A96", edgecolor="#111827", lw=0.5, label=r"$V_H$ SA-ARML-ET (n=158)")
+    b2 = ax.bar(x_pos2, r_core,  width=wh, color="#7A287B", edgecolor="#111827", lw=0.5, label=r"$R_{t,H}$ SA-MRML-ET (n=158)")
+    b3 = ax.bar(x_pos3, r_all[:2], width=wh, color="#1A8F73", edgecolor="#111827", lw=0.5, hatch="///", label=r"$R_{t,H}$ incl. short (n=164/160)")
+    b4 = ax.bar(x_pos4, r_ridge, width=wh, color="#E69F00", edgecolor="#111827", lw=0.5, label=r"$R_{t,H}$ SA-MRML-Ridge")
     for bars in [b1, b2, b3, b4]:
         for bar in bars:
             h = bar.get_height()
@@ -654,7 +661,7 @@ def plot_figure_6():
         ("PACl Coagulant\n(Scope 3, Lit.)",          2.5,  11.0, "#1A8F73", "2.5–11.0"),
         (r"On-site O$_3$ Gen." + "\n(Scope 2, Lit.)", 2.2,  10.2, "#E69F00", "2.2–10.2"),
         ("Pure-Process ΔCO$_2$\n(Nat., 15–90 Wh)",  -4.1,   7.7, "#7A287B", "−4.1 to +7.7 (15–45: +3.2)"),
-        ("+0.12 kW Aux. Bias\n(PACl Artifact)",     -5.2,   0.0, "#F59E0B", "−5.2 (fake dilution)"),
+        ("+0.12 kW Aux. Bias\n(PACl Artifact)",     -5.2,   0.0, "#F59E0B", "−5.2 (dilution artifact)"),
     ][::-1]
     y_c = np.arange(len(items))
     for yi, (lbl, lo, hi, clr, txt) in enumerate(items):
