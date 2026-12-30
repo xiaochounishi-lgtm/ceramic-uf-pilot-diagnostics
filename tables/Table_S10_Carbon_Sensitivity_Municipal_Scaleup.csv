@@ -1,0 +1,17 @@
+RegimeGroup,Scenario,Fixed_NetProd_m3_d,PGML_NetProd_m3_d,Delta_NetProd_pct,Fixed_SEC_kWh_m3,PGML_SEC_kWh_m3,PGML_Delta_SEC_pct,Fixed90_Delta_SEC_pct,Delta_CO2_GD_g_m3,Delta_CO2_Nat_g_m3,Delta_CO2_North_g_m3
+PAC,"Pure Process (Obs. down, E_bw=0.045 kWh)",25.01,28.0,12.0,0.0979,0.1007,2.8,-1.2,1.2,1.5,1.9
+PAC,Pure Process (Phys. lower E_bw=0.015 kWh),25.01,28.0,12.0,0.0868,0.0795,-8.4,-7.6,-3.2,-3.9,-5.0
+PAC,"Pure Process (Equalized 5-min BW, 0.045)",25.01,28.0,12.0,0.0979,0.1007,2.8,-1.2,1.2,1.5,1.9
+PAC,Pilot Skid Total (+0.12 kW cont. aux.),25.01,28.0,12.0,0.2131,0.2036,-4.5,-6.1,-4.2,-5.1,-6.5
+PAC+sPAC,"Pure Process (Obs. down, E_bw=0.045 kWh)",19.37,20.89,7.9,0.1374,0.1441,4.9,6.4,2.9,3.6,4.5
+PAC+sPAC,Pure Process (Phys. lower E_bw=0.015 kWh),19.37,20.89,7.9,0.1165,0.1169,0.3,1.1,0.2,0.2,0.3
+PAC+sPAC,"Pure Process (Equalized 5-min BW, 0.045)",19.51,21.1,8.2,0.1374,0.1441,4.9,6.4,2.9,3.6,4.5
+PAC+sPAC,Pilot Skid Total (+0.12 kW cont. aux.),19.37,20.89,7.9,0.2861,0.282,-1.5,-0.4,-1.8,-2.2,-2.8
+O3_Early,"Pure Process (Obs. down, E_bw=0.045 kWh)",24.1,24.12,0.1,0.097,0.1016,4.7,5.8,2.0,2.4,3.1
+O3_Early,Pure Process (Phys. lower E_bw=0.015 kWh),24.1,24.12,0.1,0.0851,0.0856,0.5,-0.2,0.2,0.2,0.3
+O3_Early,"Pure Process (Equalized 5-min BW, 0.045)",24.92,25.25,1.3,0.097,0.1016,4.7,5.8,2.0,2.4,3.1
+O3_Early,Pilot Skid Total (+0.12 kW cont. aux.),24.1,24.12,0.1,0.2166,0.221,2.0,2.0,2.0,2.4,3.0
+O3_Late,"Pure Process (Obs. down, E_bw=0.045 kWh)",12.63,12.3,-2.6,0.1502,0.1578,5.1,18.0,3.4,4.1,5.2
+O3_Late,Pure Process (Phys. lower E_bw=0.015 kWh),12.63,12.3,-2.6,0.1309,0.1343,2.5,8.1,1.5,1.8,2.3
+O3_Late,"Pure Process (Equalized 5-min BW, 0.045)",13.27,13.05,-1.6,0.1502,0.1578,5.1,18.0,3.4,4.1,5.2
+O3_Late,Pilot Skid Total (+0.12 kW cont. aux.),12.63,12.3,-2.6,0.3783,0.392,3.6,9.4,6.0,7.3,9.3

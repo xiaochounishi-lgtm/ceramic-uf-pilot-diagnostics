@@ -1,0 +1,14 @@
+Feature,Rank_15Feat,MeanAbsSHAP_15Feat_e3,Rank_13Feat_DoseOnly,MeanAbsSHAP_13Feat_e3,Notes
+O3 Dose,2,60.48,1,98.89,"15-feat CV R2=0.863, MAE=2.086 | 13-feat CV R2=0.869, MAE=2.061 | Spearman rho=0.940"
+PACl Dose,3,44.08,2,62.06,"Top-3 off-diag (15-feat): sPAC Dose x Regime: PACl (9.21e-3); Early dLp/dt x Regime: PACl (7.55e-3); TMP,25m x O3 Dose (6.97e-3)"
+Early dLp/dt,4,38.78,3,55.8,"Top-3 off-diag (13-feat): Early dLp/dt x O3 Dose (12.31e-3); TMP,25m x O3 Dose (8.50e-3); Early dLp/dt x PACl Dose (6.90e-3)"
+"TMP,25m",6,33.08,4,38.16,
+sPAC Dose,5,37.7,5,27.48,
+"ln(Rt,25m)",9,20.35,6,25.84,
+Early dTMP/dt,10,16.04,7,22.49,
+"Flow Q,25m",8,20.79,8,17.85,
+Early Δln(Rt),7,21.1,9,15.28,
+Early Load v25,12,11.88,10,9.43,
+Early dRt/dv,14,6.39,11,7.42,
+Early dQ/dt,13,7.11,12,5.79,
+Early Curvature,15,2.4,13,2.41,
