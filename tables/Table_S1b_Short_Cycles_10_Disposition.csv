@@ -1,0 +1,11 @@
+Seg_ID,Regime,Operating_Run,Dur_min,Set_Cycle_min,Rt_init_1e12,Rt_end_1e12,TMP_end_kPa,Q_end_m3_h,Disposition_Note
+1,PACl,PACl: 5mgL_120m,90,120,2.71,3.76,100.0,0.89,Run-boundary or manual schedule switch at moderate resistance
+123,PACl,PACl: 10mgL_120m,78,120,5.46,8.92,240.0,1.24,Run-boundary or manual schedule switch at moderate resistance
+125,PACl,PACl: 10mgL_120m,40,120,9.15,10.67,250.0,1.08,Run-boundary or manual schedule switch at moderate resistance
+200,PACl,PACl: BW15s+15s,54,180,11.64,20.41,270.0,0.61,Elevated end resistance before manual/boundary stop; included in H=60m check if dur>=60m
+239,PACl+sPAC,PACl+sPAC: 5mgL_180m,54,180,4.81,8.42,230.0,1.26,Run-boundary or manual schedule switch at moderate resistance
+283,PACl+sPAC,PACl+sPAC: 5mgL_120m,52,120,6.46,18.44,260.0,0.65,Elevated end resistance before manual/boundary stop; included in H=60m check if dur>=60m
+299,PACl+sPAC,PACl+sPAC: 10mgL_180m,87,180,11.18,56.14,280.0,0.23,"Early protective high-resistance overload stop (Rt_end=56.14, Q_end=0.23 m3 h-1); excluded from H=90/110m"
+325,PACl+sPAC,PACl+sPAC: BW30s+60s,70,120,3.82,8.35,230.0,1.27,Run-boundary or manual schedule switch at moderate resistance
+350,PACl+sPAC,PACl+sPAC: BW30s+30s,100,120,4.42,7.63,220.0,1.33,Run-boundary or manual schedule switch at moderate resistance
+427,O3 Early,O3: 1.0mgL_120m,65,120,4.68,6.88,170.0,1.14,Run-boundary or manual schedule switch at moderate resistance

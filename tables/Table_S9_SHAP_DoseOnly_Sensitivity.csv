@@ -12,3 +12,6 @@ Early Load v25,10,8.97,12,11.64,
 Early dRt/dv,11,7.17,14,6.44,
 Early dQ/dt,12,5.56,13,6.85,
 Early Curvature,13,2.54,15,3.38,
+"Group: Chemical Doses / Regime Identity (PACl, sPAC, O3)",0,157.76,0,188.53,Exact additive Group SHAP (col 3 = mean |sum_j phi_ij|; col 5 = sum_j mean |phi_ij|)
+Group: Early Hydraulic Kinetics (6 slope/curv features),0,83.76,0,109.01,Exact additive Group SHAP (col 3 = mean |sum_j phi_ij|; col 5 = sum_j mean |phi_ij|)
+"Group: 25-min Hydraulic State & Load (Rt, Q, TMP, v25)",0,78.23,0,90.4,Exact additive Group SHAP (col 3 = mean |sum_j phi_ij|; col 5 = sum_j mean |phi_ij|)

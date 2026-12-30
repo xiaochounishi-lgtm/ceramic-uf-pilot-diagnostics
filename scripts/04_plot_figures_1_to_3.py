@@ -146,7 +146,7 @@ def plot_figure_1(plc, cyc):
         "Coarse TMP (10 kPa) + Q:\n  $L_p(t)$ up to 2.2$\\times$ step rate\n  Uncensored NLS $\\beta$ & $k_v$\n  Relative $R_t/R_{\\mathrm{base,ref}}$\nAux. EEM/UV (Fig. S1, n=1):\n  Qualitative SI context only",
         "#EDF7F4", "#1A8F73")
     box(51.8, y0, 22.0, bh, "3. State-Anchored ML",
-        "13 Pure Dose Features (Fold-Clip)\n6-Fold Run CV + Chrono + OOD\n• $R_{t,110}$: ET $R^2$=0.870 (CP 96%)\n  OOD: ET 0.956 / Ridge 0.898\n• Pre-BW OOD: Zero-Drift 0.910\n• Clean 13-Feat TreeSHAP",
+        "13 Physical+Dose Feat. (Fold-Clip)\n6-Fold Run CV + Chrono + OOD\n• $R_{t,110}$: ET $R^2$=0.870 (CP 95.6%)\n  OOD: ET Med 0.949 / Ridge 0.898\n• Pre-BW OOD: Zero-Drift 0.910\n• Clean 13-Feat & Group SHAP",
         "#F6F0F8", "#7A287B")
     box(77.0, y0, 22.0, bh, "4. Conserving Trade-Offs",
         f"Simple Rules Match ML (OOF)\n• 2D ($E_{{\\mathrm{{bw}}}}, \\eta_p$) Phase Map:\n  PACl {ph_ebw_wh:.1f} Wh ({ph_ebw_m2:.2f} Wh m$^{{-2}}$)\n• Scope 2/3 & +0.12 kW bias\n• Posterior Hardened Bound:\n  7.05$\\times$ [CI 2.70–7.10$\\times$]",
@@ -187,33 +187,30 @@ def plot_figure_1(plc, cyc):
     ax_b.legend(loc="upper right", fontsize=6.3)
     ax_b.set_title("Dual-Channel Responsiveness Over Coarse TMP", pad=8)
 
-    # --- Panel c: Real 1-cycle zoom ---
+    # --- Panel c: Real 1-cycle zoom (seg 437: genuine flat 16-min 220 kPa plateau while Lp decays monotonically!) ---
     ax_c = fig.add_subplot(gs[1, 1])
     add_panel_label(ax_c, "c", x=-0.16, y=1.08)
-    o3_cands = cyc[(cyc.proc == "O3") & (cyc.dur_min >= 165) & (cyc.rt_init < 8.0)]
-    chosen_sid = int(o3_cands.iloc[2]["seg_id"])
-    g_ex = plc[plc["seg_id"] == chosen_sid].reset_index(drop=True)
+    chosen_sid = 437
+    g_ex = plc[(plc["seg_id"] == chosen_sid) & (plc["active"])].reset_index(drop=True)
     t_m = np.arange(len(g_ex))
-    l1, = ax_c.plot(t_m, g_ex["TMP_kPa"], color="#6B7280", lw=1.4, drawstyle="steps-post", label="TMP (10 kPa step)")
+    l1, = ax_c.plot(t_m, g_ex["TMP_kPa"], color="#6B7280", lw=1.45, drawstyle="steps-post", label="TMP (10 kPa step)")
     ax_c.set_xlabel("Elapsed Filtration Time within Cycle (min)")
     ax_c.set_ylabel("TMP (kPa)", color="#4B5563")
     ax_c.tick_params(axis="y", labelcolor="#4B5563")
-    ax_c.set_ylim(30, 240)
-
+    ax_c.set_ylim(192, 260)
     ax_c2 = ax_c.twinx()
-    ax_c2.spines["top"].set_visible(False)
+    l2, = ax_c2.plot(t_m, g_ex["Lp"], color="#1A8F73", lw=1.55, label=r"Reconstructed $L_p$ (LMH bar$^{-1}$)")
+    ax_c2.set_ylabel(r"$L_p$ (LMH bar$^{-1}$)", color="#0F5C49")
+    ax_c2.tick_params(axis="y", labelcolor="#0F5C49")
     ax_c2.spines["right"].set_visible(True)
     ax_c2.spines["right"].set_color("#1A8F73")
-    l2, = ax_c2.plot(t_m, g_ex["Lp"], color="#1A8F73", lw=1.45, label=r"Reconstructed $L_p$ (LMH bar$^{-1}$)")
-    ax_c2.set_ylabel(r"Permeability $L_p$ (LMH bar$^{-1}$)", color="#1A8F73")
-    ax_c2.tick_params(axis="y", labelcolor="#1A8F73")
-    ax_c2.set_ylim(25, 250)
-    ax_c.set_title(r"Cycle Zoom (O$_3$, 180 min): Step TMP vs Reconstructed $L_p$", pad=8)
-    ax_c.legend([l1, l2], [l1.get_label(), l2.get_label()], loc="upper right", fontsize=6.2)
-    ax_c.axvspan(0, 25, color="#D9EFE9", alpha=0.55, zorder=0)
-    ax_c.annotate("25-min Early\nForecast Window", xy=(25.5, 178), xytext=(39, 178),
-                  ha="left", va="center", fontsize=6.1, color="#0F5C49", fontweight="bold",
-                  bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.86),
+    ax_c2.set_ylim(21, 38.5)
+    ax_c.set_title(r"Cycle Zoom (O$_3$, 167 min): 10 kPa Plateau vs Reconstructed $L_p$", pad=8)
+    ax_c.legend([l1, l2], [l1.get_label(), l2.get_label()], loc="upper right", fontsize=6.15)
+    ax_c.axvspan(0, 25, color="#D9EFE9", alpha=0.58, zorder=0)
+    ax_c.annotate("25-min Early Window\n(flat 220 kPa plateau,\n$L_p$: 34.3$\\rightarrow$28.6)", xy=(25.2, 204), xytext=(56, 200),
+                  ha="left", va="center", fontsize=5.65, color="#0F5C49", fontweight="bold",
+                  bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#A7D7C5", lw=0.6, alpha=0.94),
                   arrowprops=dict(arrowstyle="-|>", color="#0F5C49", lw=0.95, shrinkA=2, shrinkB=2))
 
     save_fig(fig, "Figure_1")
@@ -244,14 +241,15 @@ def plot_figure_2(plc, cyc, bw):
         q25, q75 = np.nanpercentile(arr, 25, axis=0), np.nanpercentile(arr, 75, axis=0)
         ax.plot(grid_t, med, color=PAL[p], lw=1.8, label=f"{PROC_LABELS[p]} (n={len(curves)})")
         ax.fill_between(grid_t, q25, q75, color=PAL[p], alpha=0.16, linewidth=0)
-    ax.axhline(0.61, color="#6B7280", ls="--", lw=0.9)
-    ax.text(108, 0.59, r"PACl OOF Knee $\theta_{L_p}=0.61$", ha="right", va="top", fontsize=6.1, color="#4B5563")
+    ax.axhline(0.58, color="#6B7280", ls="--", lw=0.9)
+    ax.text(108, 0.595, r"PACl OOF Knee $\theta_{L_p}=0.58$", ha="right", va="bottom", fontsize=5.8, color="#374151",
+            bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.82))
     ax.annotate("Periodic 3–4 min flood-season\nfeed-pump cycling (110–140 kPa)", xy=(18, 0.78), xytext=(22, 0.19),
                 fontsize=5.55, color="#1F2937",
                 bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#D1D5DB", lw=0.5, alpha=0.92),
                 arrowprops=dict(arrowstyle="->", color="#4B5563", lw=0.8))
     ax.set_xlabel("Filtration Time within Cycle (min)")
-    ax.set_ylabel(r"Normalized $L_p(t)/L_{p,0}$ ($L_{p,0}$: 2–6 min med.)")
+    ax.set_ylabel(r"Normalized $L_p(t)/L_{p,0}$ ($L_{p,0}$: 3–7 min med.)")
     ax.set_xlim(0, 110); ax.set_ylim(0.12, 1.38)
     ax.legend(loc="upper right", fontsize=6.1)
     ax.set_title(r"Intra-Cycle Decay (All 158 Cycles $\geq$110 min)", pad=8)
@@ -342,8 +340,8 @@ def plot_figure_2(plc, cyc, bw):
     ax.fill_between(lims, [l * 0.8 for l in lims], [l * 1.2 for l in lims], color="#9CA3AF", alpha=0.14, label=r"$\pm$20% drift band")
     rect = patches.Rectangle((12.3, 12.3), 23.0, 23.0, linewidth=1.0, edgecolor=PAL["O3"], facecolor=PAL["O3"], alpha=0.08, ls=":")
     ax.add_patch(rect)
-    ax.text(22.0, 11.4, r"Posterior $\geq$7.05$R_{\mathrm{base,ref}}$", ha="center", va="top", fontsize=5.8, color=PAL["O3"], fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.88))
+    ax.text(19.5, 11.4, "Posterior bound\n" + r"$\geq$7.05 $R_{\mathrm{base,ref}}$", ha="center", va="top", fontsize=5.55, color=PAL["O3"], fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.90))
     ax.annotate("Post-overload\nflush (seg 301)", xy=(33.6, 8.8), xytext=(15.5, 4.9),
                 fontsize=5.5, color=PAL["PAC+sPAC"],
                 bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85),

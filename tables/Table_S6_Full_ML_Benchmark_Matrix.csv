@@ -1,7 +1,8 @@
 Task,Validation,Paradigm,Base_Learner,Model,R2,Log_R2,RMSE,MAE,PICP95_pct,NMPIW_pct,Med_RelWidth_pct
 A1_Horizon_V110 (m3),6-Fold Run-Grouped CV,Physics,Const-Flow,Physics Const-Flow Extrapolation,-0.29510406804239997,,0.6017908828669877,0.4482964135021098,,,
 A2_Horizon_Rt110 (10^12 m-1),6-Fold Run-Grouped CV,Physics,Persistence,Persistence at 25 min,0.3518197738572587,-0.05997198562890227,7.137911584162176,4.9387960000209485,,,
-A2_Horizon_Rt110 (10^12 m-1),6-Fold Run-Grouped CV,Physics,Linear-Slope-dt,Linear-Slope 25 min (dRt/dt),-0.3375813547854911,0.2875077682585462,10.253765434545366,6.636093383705337,,,
+A2_Horizon_Rt110 (10^12 m-1),6-Fold Run-Grouped CV,Physics,Const-Ratio,Const-Ratio Anchor (Rt25 * med_train_ratio),0.5947214106614848,0.5933210736578446,5.6441702533035265,4.010292474233402,,,
+A2_Horizon_Rt110 (10^12 m-1),6-Fold Run-Grouped CV,Physics,Linear-Slope-dt,Linear-Slope 25 min (dRt/dt),-0.19423403633805436,0.3768404641587647,9.688755523110533,5.945986621483998,,,
 A2_Horizon_Rt110 (10^12 m-1),6-Fold Run-Grouped CV,Physics,Linear-Slope-dv,Linear-Slope 25 min (dRt/dv),0.142106697705899,0.4493775567432884,8.211829312880116,5.248148191035741,,,
 A1_Horizon_V110 (m3),6-Fold Run-Grouped CV,Direct,Ridge,Direct-Ridge,0.9129788611026121,,0.1559931943960306,0.10876706031560818,,,
 A1_Horizon_V110 (m3),6-Fold Run-Grouped CV,Direct,Huber,Direct-Huber,0.9149364233887625,,0.1542286615869785,0.10702835920718667,,,

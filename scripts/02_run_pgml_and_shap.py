@@ -31,7 +31,7 @@ import pandas as pd
 import shap
 from scipy.stats import wilcoxon, spearmanr
 from sklearn.base import BaseEstimator, TransformerMixin
-from sklearn.model_selection import GroupKFold
+from sklearn.model_selection import GroupKFold, StratifiedGroupKFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.metrics import r2_score, mean_absolute_error, root_mean_squared_error
@@ -178,9 +178,9 @@ for sid, g in plc[plc.active].groupby("seg_id"):
     q = g["val_q"].values
     tmp_mpa = g["val_tmp"].values
     rt = g["Rt_1e12"].values
-    t_e = np.arange(1, 25, dtype=float)
-    r_e = rt[1:25]
-    sl_t25 = float(np.polyfit(t_e, r_e, 1)[0]) if len(r_e) == 24 else 0.0
+    t_e = np.arange(2, 25, dtype=float)
+    r_e = rt[2:25]
+    sl_t25 = float(np.polyfit(t_e, r_e, 1)[0]) if len(r_e) == 23 else 0.0
 
     V_25 = float(np.sum(q[:25] / 60.0))
     row = {
@@ -244,25 +244,6 @@ Xa15 = df_a[FEAT_A_15].replace([np.inf, -np.inf], np.nan).fillna(0.0).values
 ga = df_a["run_label"].values
 gkf = GroupKFold(n_splits=6)
 
-# Export exact 6-fold Run-Grouped CV assignment table (Table S2)
-run_date_map = {}
-for rl, grp in cyc.groupby("run_label"):
-    d0 = grp["t0"].min().strftime("%Y-%m-%d")
-    d1 = grp["t1"].max().strftime("%Y-%m-%d")
-    run_date_map[rl] = f"{d0} to {d1}"
-
-fold_rows = []
-for fold_i, (tr, te) in enumerate(gkf.split(Xa, df_a["V_110"], ga), 1):
-    sub_te = df_a.iloc[te]
-    parts = [f"{rl} [{run_date_map[rl]}, n={cnt}]" for rl, cnt in sub_te["run_label"].value_counts().items()]
-    fold_rows.append({
-        "CV_Fold": f"Fold {fold_i}",
-        "N_TaskA_Cycles": int(len(te)),
-        "Regimes_Included": ", ".join(sorted(sub_te["proc"].unique())),
-        "Held_Out_Operating_Runs_with_Dates": "; ".join(parts),
-    })
-pd.DataFrame(fold_rows).to_csv(os.path.join(TBL_OUT, "Table_S2_CV_Fold_Assignment.csv"), index=False, encoding="utf-8-sig")
-
 # Strictly Run-Grouped Chronological Future Holdout (latest 2 COMPLETE runs per regime; n=52/158)
 run_starts = df_a.groupby(["proc", "run_label"])["t0"].min().reset_index().sort_values(["proc", "t0"])
 chrono_test_runs = set()
@@ -270,6 +251,50 @@ for proc, grp in run_starts.groupby("proc"):
     chrono_test_runs.update(grp["run_label"].iloc[-2:].tolist())
 tr_c = np.where(~df_a["run_label"].isin(chrono_test_runs))[0]
 te_c = np.where(df_a["run_label"].isin(chrono_test_runs))[0]
+
+# Export exact 6-fold Run-Grouped CV assignment table (Table S2) with English labels, Chrono* & BW tags!
+def sanitize_run_en(s):
+    for k, v in [
+        ("投加0.5，运行120min", "0.5mgL_120min"), ("投加0.5，运行180min", "0.5mgL_180min"),
+        ("投加1，运行120min", "1.0mgL_120min"), ("投加1，运行180min", "1.0mgL_180min"),
+        ("投加5，运行120min", "5mgL_120min"), ("投加5，运行180min", "5mgL_180min"),
+        ("投加10，运行120min", "10mgL_120min"), ("投加10，运行180min", "10mgL_180min"),
+        ("气洗15+水洗15", "BW15s15s"), ("气洗15+水洗30", "BW15s30s"),
+        ("气洗30+水洗30", "BW30s30s"), ("气洗30+水洗60", "BW30s60s"),
+    ]:
+        s = s.replace(k, v)
+    return s
+
+run_date_map = {}
+run_meta_map = {}
+for rl, grp in cyc.groupby("run_label"):
+    d0 = grp["t0"].min().strftime("%Y-%m-%d")
+    d1 = grp["t1"].max().strftime("%Y-%m-%d")
+    run_date_map[rl] = f"{d0} to {d1}"
+    p_d, s_d, o_d, cs = float(grp["pacl"].iloc[0]), float(grp["spac"].iloc[0]), float(grp["o3"].iloc[0]), int(grp["cyc_set"].iloc[0])
+    if ("气洗" in rl) or ("_BW" in rl):
+        if o_d > 0: dtag = f"O3 {o_d:g}, {cs}m"
+        elif s_d > 0: dtag = f"PACl {p_d:g}+sPAC {s_d:g}, {cs}m"
+        else: dtag = f"PACl {p_d:g}, {cs}m"
+    else:
+        dtag = ""
+    run_meta_map[rl] = dtag
+
+fold_rows = []
+for fold_i, (tr, te) in enumerate(gkf.split(Xa, df_a["V_110"], ga), 1):
+    sub_te = df_a.iloc[te]
+    parts = []
+    for rl, cnt in sub_te["run_label"].value_counts().items():
+        star = "*" if rl in chrono_test_runs else ""
+        extra = f", {run_meta_map[rl]}" if run_meta_map[rl] else ""
+        parts.append(f"{sanitize_run_en(rl)}{star} [{run_date_map[rl]}{extra}, n={cnt}]")
+    fold_rows.append({
+        "CV_Fold": f"Fold {fold_i}",
+        "N_TaskA_Cycles": int(len(te)),
+        "Regimes_Included": ", ".join(sorted(sub_te["proc"].unique())),
+        "Held_Out_Operating_Runs_with_Dates": "; ".join(parts),
+    })
+pd.DataFrame(fold_rows).to_csv(os.path.join(TBL_OUT, "Table_S2_CV_Fold_Assignment.csv"), index=False, encoding="utf-8-sig")
 
 # ==============================================================================
 # 2. COMPLETE 6 BASE LEARNERS x ALL PARADIGMS BENCHMARK (13 PURE FEATURES)
@@ -303,8 +328,15 @@ full_matrix_rows.append({
     "MAE": mean_absolute_error(v110_true, df_a["V_lin_110"]),
     "PICP95_pct": np.nan, "NMPIW_pct": np.nan, "Med_RelWidth_pct": np.nan,
 })
+# Constant median-ratio multiplicative anchor baseline (strictly OOF median(Rt,110 / Rt,25))
+rt_const_ratio = np.zeros_like(rt110_true)
+for tr, te in gkf.split(Xa, rt110_true, ga):
+    med_rat = float(np.median(rt110_true[tr] / np.clip(rt25[tr], 0.1, None)))
+    rt_const_ratio[te] = rt25[te] * med_rat
+
 for bname, blrn, bp in [
     ("Persistence at 25 min", "Persistence", rt25),
+    ("Const-Ratio Anchor (Rt25 * med_train_ratio)", "Const-Ratio", rt_const_ratio),
     ("Linear-Slope 25 min (dRt/dt)", "Linear-Slope-dt", rt_lin_dt),
     ("Linear-Slope 25 min (dRt/dv)", "Linear-Slope-dv", rt_lin_dv),
 ]:
@@ -617,20 +649,21 @@ for tr, te in gkf.split(Xa_set, df_a["V_act"], ga):
 
 mh_df["V_hat_set"] = ov_set; mh_df["rt_hat_set"] = or_set; mh_df["E_pump_hat_set"] = oe_set
 mh_df["V_hat_ridge_set"] = ov_set_rg; mh_df["rt_hat_ridge_set"] = or_set_rg; mh_df["E_pump_hat_ridge_set"] = oe_set_rg
-mh_audit_rows.append({
-    "Audit_Block": "Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",
-    "Target_Model": "Rt_set (10^12 m-1) [SA-MRML-ET + cyc_set]",
-    "R2": round(r2_score(df_a["rt_act"].values, or_set), 3),
-    "RMSE": round(root_mean_squared_error(df_a["rt_act"].values, or_set), 4),
-    "MAE": round(mean_absolute_error(df_a["rt_act"].values, or_set), 4),
-})
-mh_audit_rows.append({
-    "Audit_Block": "Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",
-    "Target_Model": "Rt_set (10^12 m-1) [SA-MRML-Ridge + cyc_set]",
-    "R2": round(r2_score(df_a["rt_act"].values, or_set_rg), 3),
-    "RMSE": round(root_mean_squared_error(df_a["rt_act"].values, or_set_rg), 4),
-    "MAE": round(mean_absolute_error(df_a["rt_act"].values, or_set_rg), 4),
-})
+for tlbl, yt, yp in [
+    ("V_set (m3) [SA-ARML-ET + cyc_set]", df_a["V_act"].values, ov_set),
+    ("V_set (m3) [SA-ARML-Ridge + cyc_set]", df_a["V_act"].values, ov_set_rg),
+    ("Rt_set (10^12 m-1) [SA-MRML-ET + cyc_set]", df_a["rt_act"].values, or_set),
+    ("Rt_set (10^12 m-1) [SA-MRML-Ridge + cyc_set]", df_a["rt_act"].values, or_set_rg),
+    ("E_pump_set (kWh) [V_hat_ET * e_spec_ET]", df_a["E_pump_act"].values, oe_set),
+    ("E_pump_set (kWh) [V_hat_Ridge * e_spec_Ridge]", df_a["E_pump_act"].values, oe_set_rg),
+]:
+    mh_audit_rows.append({
+        "Audit_Block": "Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",
+        "Target_Model": tlbl,
+        "R2": round(r2_score(yt, yp), 3),
+        "RMSE": round(root_mean_squared_error(yt, yp), 4),
+        "MAE": round(mean_absolute_error(yt, yp), 4),
+    })
 mh_df.to_csv(os.path.join(DATA_OUT, "oof_multih_158.csv"), index=False, encoding="utf-8-sig")
 
 # ==============================================================================
@@ -742,9 +775,22 @@ ood_pred_df = pd.DataFrame({
     "LinearSlope_dv": rt_lin_dv[ood_a_te],
 })
 
-# Physics baselines on Task A2 True OOD
+# Physics & constant-ratio baselines on Task A2 True OOD (Global + Early-O3-Specific Additive & Ratio!)
+med_rat_ood = float(np.median(rt110_true[ood_a_tr] / np.clip(rt25[ood_a_tr], 0.1, None)))
+rt_const_ratio_ood = rt25[ood_a_te] * med_rat_ood
+early_o3_tr = ood_a_tr & (df_a["proc"] == "O3") & (df_a["stage"] == "Early")
+med_rat_eo3 = float(np.median(rt110_true[early_o3_tr] / np.clip(rt25[early_o3_tr], 0.1, None)))
+med_add_eo3 = float(np.median(rt110_true[early_o3_tr] - rt25[early_o3_tr]))
+rt_eo3_ratio_ood = rt25[ood_a_te] * med_rat_eo3
+rt_eo3_add_ood   = rt25[ood_a_te] + med_add_eo3
+ood_pred_df["ConstRatio_Anchor"] = rt_const_ratio_ood
+ood_pred_df["EarlyO3_ConstAdd"]  = rt_eo3_add_ood
+ood_pred_df["EarlyO3_ConstRatio"] = rt_eo3_ratio_ood
 for bname, bp in [
     ("Persistence at 25 min", rt25[ood_a_te]),
+    (f"Const-Ratio Anchor (Rt25 * {med_rat_ood:.2f}x train med)", rt_const_ratio_ood),
+    (f"Early-O3 Const-Ratio (Rt25 * {med_rat_eo3:.2f}x)", rt_eo3_ratio_ood),
+    (f"Early-O3 Const-Additive (Rt25 + {med_add_eo3:.2f})", rt_eo3_add_ood),
     ("Linear-Slope 25 min (dRt/dt)", rt_lin_dt[ood_a_te]),
     ("Linear-Slope 25 min (dRt/dv)", rt_lin_dv[ood_a_te]),
 ]:
@@ -782,7 +828,7 @@ for paradigm in ["Direct-Log", "SA-ARML", "SA-MRML"]:
             "MAE": round(mean_absolute_error(rt110_true[ood_a_te], pr_ood), 3),
         })
 
-# Explicit Ridge alpha sensitivity (alpha=20 vs alpha=50 vs non-negativity check) on 13-feature True OOD
+# Explicit Ridge alpha sensitivity (alpha=20 vs alpha=50 + structural non-negativity z>=0 check) on True OOD
 cl_ood = FoldQuantileClipper(CURV_COL_A).fit(Xa[ood_a_tr])
 sc_ood = StandardScaler().fit(cl_ood.transform(Xa[ood_a_tr]))
 for a_fix in (20.0, 50.0):
@@ -796,6 +842,125 @@ for a_fix in (20.0, 50.0):
         "R2": round(r2_score(rt110_true[ood_a_te], p_fix), 3),
         "RMSE": round(root_mean_squared_error(rt110_true[ood_a_te], p_fix), 3),
         "MAE": round(mean_absolute_error(rt110_true[ood_a_te], p_fix), 3),
+    })
+    if a_fix == 20.0:
+        p_nn = rt25[ood_a_te] * np.exp(np.clip(np.maximum(z_fix, 0.0), 0.0, 2.5))
+        mh_audit_rows.append({
+            "Audit_Block": f"True OOD Task A2 Ridge Alpha Sensitivity (n={int(ood_a_te.sum())})",
+            "Target_Model": "SA-MRML-Ridge (fixed alpha=20 + structural max(z,0))",
+            "R2": round(r2_score(rt110_true[ood_a_te], p_nn), 3),
+            "RMSE": round(root_mean_squared_error(rt110_true[ood_a_te], p_nn), 3),
+            "MAE": round(mean_absolute_error(rt110_true[ood_a_te], p_nn), 3),
+        })
+
+# Quantitative ET vs RF Leaf-Routing Audit on True OOD (R2-M2 empirical mechanism proof!)
+Xtr_o, Xte_o = cl_ood.transform(Xa[ood_a_tr]), cl_ood.transform(Xa[ood_a_te])
+ytr_o = df_a["z_110"].values[ood_a_tr]
+proc_tr_o = df_a["proc"].values[ood_a_tr]
+leaf_audit_rows = []
+for m_lbl, m_est in [
+    ("SA-MRML-ET (13f, random splits)", ExtraTreesRegressor(n_estimators=350, max_depth=9, min_samples_leaf=2, random_state=42)),
+    ("SA-MRML-RF (13f, greedy splits)", RandomForestRegressor(n_estimators=300, max_depth=8, min_samples_leaf=3, random_state=42)),
+]:
+    m_est.fit(Xtr_o, ytr_o)
+    tr_leaves = m_est.apply(Xtr_o)  # (n_tr, n_trees)
+    te_leaves = m_est.apply(Xte_o)  # (n_te, n_trees)
+    f_o3, f_ps, f_pac = [], [], []
+    for t_i in range(tr_leaves.shape[1]):
+        for s_i in range(te_leaves.shape[0]):
+            members = proc_tr_o[tr_leaves[:, t_i] == te_leaves[s_i, t_i]]
+            if len(members):
+                f_o3.append(np.mean(members == "O3"))
+                f_ps.append(np.mean(members == "PAC+sPAC"))
+                f_pac.append(np.mean(members == "PAC"))
+    pr_l = rt25[ood_a_te] * np.exp(np.clip(m_est.predict(Xte_o), -1.0, 2.5))
+    leaf_audit_rows.append({
+        "Model": m_lbl, "OOD_R2": round(r2_score(rt110_true[ood_a_te], pr_l), 3),
+        "Mean_Pred_z": round(float(np.mean(m_est.predict(Xte_o))), 3),
+        "True_Mean_z": round(float(np.mean(df_a["z_110"].values[ood_a_te])), 3),
+        "Leaf_Frac_EarlyO3_pct": round(100.0 * float(np.mean(f_o3)), 1),
+        "Leaf_Frac_PACl_sPAC_pct": round(100.0 * float(np.mean(f_ps)), 1),
+        "Leaf_Frac_PACl_pct": round(100.0 * float(np.mean(f_pac)), 1),
+    })
+
+# Additional OOD Stress Test: Leave Highest-Load Flood PACl+sPAC Runs Out (Jul 9-10 & Jul 13-14, n=16)
+hi_ps_runs = df_a[df_a["proc"] == "PAC+sPAC"].groupby("run_label")["rt_init"].median().nlargest(2).index.tolist()
+ood_ps_te = df_a["run_label"].isin(hi_ps_runs).values
+ood_ps_tr = ~ood_ps_te
+for m_lbl, mode_p, ln in [
+    ("Persistence at 25 min", "Pers", None),
+    ("Direct-Log-ET", "Direct-Log", "ET"),
+    ("SA-ARML-Huber", "SA-ARML", "Huber"),
+    ("SA-MRML-Ridge (inner-CV)", "SA-MRML", "Ridge"),
+    ("SA-MRML-ET", "SA-MRML", "ET"),
+]:
+    if mode_p == "Pers":
+        pr_ps = rt25[ood_ps_te]
+    else:
+        mfn_i = dict(make_learners(42))[ln]
+        if mode_p == "Direct-Log":
+            pm, _, _ = fit_predict_1d(mfn_i, ln, Xa[ood_ps_tr], np.log(rt110_true[ood_ps_tr]), Xa[ood_ps_te], ga[ood_ps_tr], CURV_COL_A)
+            pr_ps = np.exp(np.clip(pm, -1.0, 5.0))
+        elif mode_p == "SA-ARML":
+            pm, _, _ = fit_predict_1d(mfn_i, ln, Xa[ood_ps_tr], df_a["dRt_110"].values[ood_ps_tr], Xa[ood_ps_te], ga[ood_ps_tr], CURV_COL_A)
+            pr_ps = np.clip(rt25[ood_ps_te] + pm, 0.2, None)
+        else:
+            pm, _, _ = fit_predict_1d(mfn_i, ln, Xa[ood_ps_tr], df_a["z_110"].values[ood_ps_tr], Xa[ood_ps_te], ga[ood_ps_tr], CURV_COL_A)
+            pr_ps = rt25[ood_ps_te] * np.exp(np.clip(pm, -1.0, 2.5))
+    mh_audit_rows.append({
+        "Audit_Block": f"Second OOD Stress Test: Leave 2 Highest-Load PACl+sPAC Runs Out (n={int(ood_ps_te.sum())})",
+        "Target_Model": m_lbl,
+        "R2": round(r2_score(rt110_true[ood_ps_te], pr_ps), 3),
+        "RMSE": round(root_mean_squared_error(rt110_true[ood_ps_te], pr_ps), 3),
+        "MAE": round(mean_absolute_error(rt110_true[ood_ps_te], pr_ps), 3),
+    })
+
+# Feature-Space Ablations: Pure-Hydraulic 10-Feature (No Doses) & Low-VIF 9-Feature Orthogonal Basis (R2-M4)
+FEAT_A_10HYD = FEAT_A[:10]
+FEAT_A_9VIF  = ["log_rt_25", "log_dR_early", "dLp_dt_early", "dQ_dt_early", "dTMP_dt_early", "early_curv", "pacl", "spac", "o3"]
+for ab_lbl, fcols in [("Pure-Hydraulic 10-Feat (No Doses)", FEAT_A_10HYD), ("Low-VIF 9-Feat Basis (Max VIF<10)", FEAT_A_9VIF)]:
+    Xab = df_a[fcols].replace([np.inf, -np.inf], np.nan).fillna(0.0).values
+    cc_ab = [fcols.index("early_curv")]
+    # 6-fold CV
+    oof_ab = np.zeros_like(rt110_true)
+    for tr, te in gkf.split(Xab, rt110_true, ga):
+        pm, _, _ = fit_predict_1d(make_learners(42)[3][1], "ET", Xab[tr], df_a["z_110"].values[tr], Xab[te], ga[tr], cc_ab)
+        oof_ab[te] = rt25[te] * np.exp(np.clip(pm, -1.0, 2.5))
+    mh_audit_rows.append({
+        "Audit_Block": "Feature Ablation Task A2 (6-Fold CV, n=158)",
+        "Target_Model": f"SA-MRML-ET [{ab_lbl}]",
+        "R2": round(r2_score(rt110_true, oof_ab), 3),
+        "RMSE": round(root_mean_squared_error(rt110_true, oof_ab), 3),
+        "MAE": round(mean_absolute_error(rt110_true, oof_ab), 3),
+    })
+    # True OOD
+    pm_o, _, _ = fit_predict_1d(make_learners(42)[3][1], "ET", Xab[ood_a_tr], df_a["z_110"].values[ood_a_tr], Xab[ood_a_te], ga[ood_a_tr], cc_ab)
+    pr_o = rt25[ood_a_te] * np.exp(np.clip(pm_o, -1.0, 2.5))
+    mh_audit_rows.append({
+        "Audit_Block": f"Feature Ablation Task A2 (True OOD, n={int(ood_a_te.sum())})",
+        "Target_Model": f"SA-MRML-ET [{ab_lbl}]",
+        "R2": round(r2_score(rt110_true[ood_a_te], pr_o), 3),
+        "RMSE": round(root_mean_squared_error(rt110_true[ood_a_te], pr_o), 3),
+        "MAE": round(mean_absolute_error(rt110_true[ood_a_te], pr_o), 3),
+    })
+
+# 20-seed robustness audit on True OOD Task A2 (13-feat vs 15-feat SA-MRML-ET; seeds 0..19)
+for feat_lbl, X_mat in [("13f pure dose", Xa), ("15f w/ dummies", Xa15)]:
+    s_r2, s_rmse, s_mae = [], [], []
+    for sd in range(20):
+        cl_s = FoldQuantileClipper(CURV_COL_A).fit(X_mat[ood_a_tr])
+        et_s = ExtraTreesRegressor(n_estimators=350, max_depth=9, min_samples_leaf=2, random_state=sd)
+        et_s.fit(cl_s.transform(X_mat[ood_a_tr]), df_a["z_110"].values[ood_a_tr])
+        p_s = rt25[ood_a_te] * np.exp(np.clip(et_s.predict(cl_s.transform(X_mat[ood_a_te])), -1.0, 2.5))
+        s_r2.append(r2_score(rt110_true[ood_a_te], p_s))
+        s_rmse.append(root_mean_squared_error(rt110_true[ood_a_te], p_s))
+        s_mae.append(mean_absolute_error(rt110_true[ood_a_te], p_s))
+    mh_audit_rows.append({
+        "Audit_Block": f"True OOD Task A2 20-Seed Robustness (seeds 0-19, n={int(ood_a_te.sum())})",
+        "Target_Model": f"SA-MRML-ET ({feat_lbl}; R2 range {min(s_r2):.3f}-{max(s_r2):.3f}, SD {np.std(s_r2):.3f})",
+        "R2": round(float(np.median(s_r2)), 3),
+        "RMSE": round(float(np.median(s_rmse)), 3),
+        "MAE": round(float(np.median(s_mae)), 3),
     })
 
 ood_pred_df.to_csv(os.path.join(DATA_OUT, "oof_ood_predictions.csv"), index=False, encoding="utf-8-sig")
@@ -829,6 +994,94 @@ for paradigm in ["Direct-Log", "SA-ARML", "SA-MRML"]:
 
 mh_audit_df = pd.DataFrame(mh_audit_rows)
 mh_audit_df.to_csv(os.path.join(TBL_OUT, "Table_S7_MultiHorizon_and_OOD_Audit.csv"), index=False, encoding="utf-8-sig")
+
+# ==============================================================================
+# 5b. R2-M1/M2/M5 DEEP DIAGNOSTICS TABLE: STRATIFIED CV, CLUSTERED LATE-O3 CV,
+#     PER-REGIME DISAGGREGATED ACCURACY, CONFORMAL COVERAGE (REGIME/CHRONO/OOD) & LEAF ROUTING
+# ==============================================================================
+s7b_rows = []
+# (1) StratifiedGroupKFold (6 folds balanced by proc)
+sgkf = StratifiedGroupKFold(n_splits=6)
+proc_codes = pd.Categorical(df_a["proc"]).codes
+oof_sg_et, oof_sg_rg, oof_sg_dir = np.zeros_like(rt110_true), np.zeros_like(rt110_true), np.zeros_like(rt110_true)
+for tr, te in sgkf.split(Xa, proc_codes, ga):
+    pm, _, _ = fit_predict_1d(make_learners(42)[3][1], "ET", Xa[tr], df_a["z_110"].values[tr], Xa[te], ga[tr], CURV_COL_A)
+    oof_sg_et[te] = rt25[te] * np.exp(np.clip(pm, -1.0, 2.5))
+    pm, _, _ = fit_predict_1d(make_learners(42)[0][1], "Ridge", Xa[tr], df_a["z_110"].values[tr], Xa[te], ga[tr], CURV_COL_A)
+    oof_sg_rg[te] = rt25[te] * np.exp(np.clip(pm, -1.0, 2.5))
+    pm, _, _ = fit_predict_1d(make_learners(42)[3][1], "ET", Xa[tr], np.log(rt110_true[tr]), Xa[te], ga[tr], CURV_COL_A)
+    oof_sg_dir[te] = np.exp(np.clip(pm, -1.0, 5.0))
+for mlbl, pred in [("SA-MRML-ET", oof_sg_et), ("SA-MRML-Ridge", oof_sg_rg), ("Direct-Log-ET", oof_sg_dir)]:
+    s7b_rows.append({"Audit_Block": "StratifiedGroupKFold (6-Fold Regime-Balanced CV, n=158)", "Subgroup_or_Model": mlbl,
+                     "N": 158, "R2": round(r2_score(rt110_true, pred), 3), "RMSE": round(root_mean_squared_error(rt110_true, pred), 3),
+                     "MAE": round(mean_absolute_error(rt110_true, pred), 3), "Extra_Metric": "Balanced proc distribution across all 6 folds"})
+
+# (2) Episode-Clustered CV (all 3 Late-O3 runs merged into ONE cluster -> zero temporal-neighbor leakage!)
+ga_ep = np.where((df_a["proc"] == "O3") & (df_a["stage"] == "Late"), "O3_Late_SingleEpisode", ga)
+oof_ep_et, oof_ep_rg, oof_ep_dir = np.zeros_like(rt110_true), np.zeros_like(rt110_true), np.zeros_like(rt110_true)
+for tr, te in GroupKFold(n_splits=6).split(Xa, rt110_true, ga_ep):
+    pm, _, _ = fit_predict_1d(make_learners(42)[3][1], "ET", Xa[tr], df_a["z_110"].values[tr], Xa[te], ga_ep[tr], CURV_COL_A)
+    oof_ep_et[te] = rt25[te] * np.exp(np.clip(pm, -1.0, 2.5))
+    pm, _, _ = fit_predict_1d(make_learners(42)[0][1], "Ridge", Xa[tr], df_a["z_110"].values[tr], Xa[te], ga_ep[tr], CURV_COL_A)
+    oof_ep_rg[te] = rt25[te] * np.exp(np.clip(pm, -1.0, 2.5))
+    pm, _, _ = fit_predict_1d(make_learners(42)[3][1], "ET", Xa[tr], np.log(rt110_true[tr]), Xa[te], ga_ep[tr], CURV_COL_A)
+    oof_ep_dir[te] = np.exp(np.clip(pm, -1.0, 5.0))
+for mlbl, pred in [("SA-MRML-ET", oof_ep_et), ("SA-MRML-Ridge", oof_ep_rg), ("Direct-Log-ET", oof_ep_dir)]:
+    s7b_rows.append({"Audit_Block": "Episode-Clustered CV (All 3 Late-O3 Runs in 1 Fold, n=158)", "Subgroup_or_Model": mlbl,
+                     "N": 158, "R2": round(r2_score(rt110_true, pred), 3), "RMSE": round(root_mean_squared_error(rt110_true, pred), 3),
+                     "MAE": round(mean_absolute_error(rt110_true, pred), 3), "Extra_Metric": "Eliminates cross-fold temporal neighbor leakage in Oct 18-21"})
+
+# (3) 4-Regime Disaggregated Task A2 Accuracy & Cross-Conformal Coverage (R2-M1 & R2-M5)
+rgrp_a = np.where(df_a["proc"] == "O3", np.where(df_a["stage"] == "Early", "O3 Early", "O3 Late"), np.where(df_a["proc"] == "PAC", "PACl", "PACl+sPAC"))
+for rg in ["PACl", "PACl+sPAC", "O3 Early", "O3 Late"]:
+    m = (rgrp_a == rg)
+    yt = rt110_true[m]
+    p_et = oof_a_store["Rt_SA-MRML-ET"].values[m]
+    p_dir = oof_a_store["Rt_Direct-Log-ET"].values[m]
+    lo_c, hi_c = oof_a_store["Rt_SA-MRML-ET_cp_lo"].values[m], oof_a_store["Rt_SA-MRML-ET_cp_hi"].values[m]
+    p95, nmp, mrw = uq_metrics(yt, lo_c, hi_c)
+    s7b_rows.append({
+        "Audit_Block": "Per-Regime Task A2 CV & Cross-Conformal Coverage",
+        "Subgroup_or_Model": f"{rg}: SA-MRML-ET vs Direct-Log-ET",
+        "N": int(m.sum()), "R2": round(r2_score(yt, p_et), 3),
+        "RMSE": round(root_mean_squared_error(yt, p_et), 3), "MAE": round(mean_absolute_error(yt, p_et), 3),
+        "Extra_Metric": f"Dir-Log MAE={mean_absolute_error(yt, p_dir):.3f} | CP PICP95={p95:.1f}%, MedW={mrw:.0f}%",
+    })
+
+# (4) Cross-Conformal Coverage on Chronological Holdout (n=52) & True OOD (n=23) (R2-M5)
+for sp_lbl, idx_tr, idx_te in [
+    ("Cross-Conformal UQ on 6-Run Chrono Holdout", tr_c, te_c),
+    ("Cross-Conformal UQ on True Leave-Hardened-O3 OOD", np.where(ood_a_tr)[0], np.where(ood_a_te)[0]),
+]:
+    ytr_s = df_a["z_110"].values[idx_tr]
+    in_res = np.zeros(len(idx_tr))
+    for itr, ite in GroupKFold(n_splits=5).split(Xa[idx_tr], ytr_s, ga[idx_tr]):
+        ic = FoldQuantileClipper(CURV_COL_A).fit(Xa[idx_tr][itr])
+        im = make_learners(42)[3][1]().fit(ic.transform(Xa[idx_tr][itr]), ytr_s[itr])
+        in_res[ite] = np.abs(ytr_s[ite] - im.predict(ic.transform(Xa[idx_tr][ite])))
+    q95_s = float(np.quantile(in_res, min(1.0, np.ceil(0.95 * (len(idx_tr) + 1)) / len(idx_tr))))
+    pm_s, _, _ = fit_predict_1d(make_learners(42)[3][1], "ET", Xa[idx_tr], ytr_s, Xa[idx_te], ga[idx_tr], CURV_COL_A)
+    pr_s = rt25[idx_te] * np.exp(np.clip(pm_s, -1.0, 2.5))
+    lo_s = rt25[idx_te] * np.exp(np.clip(pm_s - q95_s, -1.5, 3.0))
+    hi_s = rt25[idx_te] * np.exp(np.clip(pm_s + q95_s, -1.0, 3.5))
+    p95_s, nmp_s, mrw_s = uq_metrics(rt110_true[idx_te], lo_s, hi_s)
+    s7b_rows.append({
+        "Audit_Block": sp_lbl, "Subgroup_or_Model": "SA-MRML-ET (+CP)",
+        "N": int(len(idx_te)), "R2": round(r2_score(rt110_true[idx_te], pr_s), 3),
+        "RMSE": round(root_mean_squared_error(rt110_true[idx_te], pr_s), 3), "MAE": round(mean_absolute_error(rt110_true[idx_te], pr_s), 3),
+        "Extra_Metric": f"q95={q95_s:.3f} | PICP95={p95_s:.1f}%, NMPIW={nmp_s:.1f}%, MedW={mrw_s:.0f}%",
+    })
+
+# (5) ET vs RF Leaf-Routing Quantitative Mechanism Audit on True OOD (R2-M2)
+for lr in leaf_audit_rows:
+    s7b_rows.append({
+        "Audit_Block": "True OOD Leaf-Routing Mechanism Audit (n=23)",
+        "Subgroup_or_Model": lr["Model"], "N": 23, "R2": lr["OOD_R2"],
+        "RMSE": lr["Mean_Pred_z"], "MAE": lr["True_Mean_z"],
+        "Extra_Metric": f"Leaf training mix: Early-O3={lr['Leaf_Frac_EarlyO3_pct']:.1f}%, PACl+sPAC={lr['Leaf_Frac_PACl_sPAC_pct']:.1f}%, PACl={lr['Leaf_Frac_PACl_pct']:.1f}% (RMSE/MAE cols=Pred/True mean z)",
+    })
+
+pd.DataFrame(s7b_rows).to_csv(os.path.join(TBL_OUT, "Table_S7b_CV_Stratified_Clustered_and_PerRegime_Audit.csv"), index=False, encoding="utf-8-sig")
 
 # ==============================================================================
 # 6. RUN-CLUSTERED + CYCLE WILCOXON TESTS WITH HOLM-BONFERRONI (Table S8)
@@ -919,6 +1172,25 @@ for rank_13, ii in enumerate(np.argsort(imp_13)[::-1], 1):
             )
         ),
     })
+# Exact Additive Group SHAP Aggregation (R2-M4: mitigating Darcy collinearity split dilution!)
+grp_defs = [
+    ("Group: Chemical Doses / Regime Identity (PACl, sPAC, O3)", [10, 11, 12]),
+    ("Group: Early Hydraulic Kinetics (6 slope/curv features)", [1, 2, 3, 5, 7, 9]),
+    ("Group: 25-min Hydraulic State & Load (Rt, Q, TMP, v25)", [0, 4, 6, 8]),
+]
+grp_shap_lines = []
+for glbl, gidx in grp_defs:
+    g_sum_abs = float(np.mean(np.abs(np.sum(shap_a2_sarm_et[:, gidx], axis=1)))) * 1000.0
+    g_raw_sum = float(np.sum(imp_13[gidx])) * 1000.0
+    grp_shap_lines.append(f"{glbl}: exact |sum phi|={g_sum_abs:.2f}e-3 (sum |phi|={g_raw_sum:.2f}e-3)")
+    s9_rows.append({
+        "Feature": glbl,
+        "Rank_13Feat_Primary": 0,
+        "MeanAbsSHAP_13Feat_e3": round(g_sum_abs, 2),
+        "Rank_15Feat_WithDummies": 0,
+        "MeanAbsSHAP_15Feat_e3": round(g_raw_sum, 2),
+        "Notes": "Exact additive Group SHAP (col 3 = mean |sum_j phi_ij|; col 5 = sum_j mean |phi_ij|)",
+    })
 pd.DataFrame(s9_rows).to_csv(os.path.join(TBL_OUT, "Table_S9_SHAP_DoseOnly_Sensitivity.csv"), index=False, encoding="utf-8-sig")
 
 full_df = pd.DataFrame(full_matrix_rows)
@@ -963,4 +1235,9 @@ print(f"  Top-3 off-diag (13-feat primary): {top_offdiag(inter_13_mean, FEAT_A_P
 print(f"  Top-3 off-diag (15-feat dummies): {top_offdiag(inter_15_mean, FEAT_A_15_PRETTY)}")
 print(f"  Max VIF Task A (13-feat): {pd.DataFrame(vif_rows).query('Task.str.startswith(\"Task A\")')['VIF'].max():.2f}")
 print(f"  Max VIF Task B (12-feat): {pd.DataFrame(vif_rows).query('Task.str.startswith(\"Task B\")')['VIF'].max():.2f}")
-print("Stage 2 (v5) COMPLETED cleanly.")
+print("\n--- R2 Deep Diagnostics (Stratified CV, Clustered CV, Per-Regime, Conformal Chrono/OOD, Leaf Routing) ---")
+print(pd.DataFrame(s7b_rows).to_string(index=False))
+print("\n--- Group SHAP Aggregation ---")
+for gl in grp_shap_lines:
+    print(" ", gl)
+print("Stage 2 (v7) COMPLETED cleanly.")

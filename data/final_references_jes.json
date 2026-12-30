@@ -813,6 +813,14 @@
       "bib": "Ohno, T., 2002. Fluorescence inner-filtering correction for determining the humification index of dissolved organic matter. Environ. Sci. Technol. 36, 742-746. https://doi.org/10.1021/es0155276"
     },
     {
+      "key": "prezelus2021",
+      "year": 2021,
+      "year_display": "2021",
+      "in_text": "Prézélus et al., 2021",
+      "narrative": "Prézélus et al. (2021)",
+      "bib": "Prézélus, F., Tiruta-Barna, L., Remigy, J.C., Guigui, C., 2021. Process-based LCA of ultrafiltration for drinking water production. Water Res. 199, 117156. https://doi.org/10.1016/j.watres.2021.117156"
+    },
+    {
       "key": "rasmussen2006",
       "authors": [
         "Rasmussen, C.E.",
@@ -947,6 +955,14 @@
       "bib": "Tang, S., Zhang, L., Peng, Y., Liu, J., Zhang, Z., 2019. Fenton cleaning strategy for ceramic membrane fouling in wastewater treatment. J. Environ. Sci. 85, 189-199. https://doi.org/10.1016/j.jes.2019.06.010"
     },
     {
+      "key": "vilen2022",
+      "year": 2022,
+      "year_display": "2022",
+      "in_text": "Vilén et al., 2022",
+      "narrative": "Vilén et al. (2022)",
+      "bib": "Vilén, A., Laurell, P., Vahala, R., 2022. Comparative life cycle assessment of activated carbon production from various raw materials. J. Environ. Manage. 324, 116356. https://doi.org/10.1016/j.jenvman.2022.116356"
+    },
+    {
       "key": "villacorte2015",
       "authors": [
         "Villacorte, L.O.",
@@ -1072,6 +1088,14 @@
       "in_text": "Yu et al., 2018",
       "narrative": "Yu et al. (2018)",
       "bib": "Yu, W., Liu, T., Crawshaw, J.P., Liu, T., Graham, N.J.D., 2018. Ultrafiltration and nanofiltration membrane fouling by natural organic matter: Mechanisms and mitigation by pre-ozonation and pH. Water Res. 139, 353-362. https://doi.org/10.1016/j.watres.2018.04.025"
+    },
+    {
+      "key": "zhang2024lca",
+      "year": 2024,
+      "year_display": "2024",
+      "in_text": "Zhang et al., 2024",
+      "narrative": "Zhang et al. (2024)",
+      "bib": "Zhang, P., Ma, B., Zheng, G., Li, F., Zhang, W., Gu, J., et al., 2024. Unveiling the greenhouse gas emissions of drinking water treatment plant throughout the construction and operation stages based on life cycle assessment. Ecotoxicol. Environ. Saf. 272, 116043. https://doi.org/10.1016/j.ecoenv.2024.116043"
     }
   ],
   "by_key": {
@@ -1887,6 +1911,14 @@
       "narrative": "Ohno (2002)",
       "bib": "Ohno, T., 2002. Fluorescence inner-filtering correction for determining the humification index of dissolved organic matter. Environ. Sci. Technol. 36, 742-746. https://doi.org/10.1021/es0155276"
     },
+    "prezelus2021": {
+      "key": "prezelus2021",
+      "year": 2021,
+      "year_display": "2021",
+      "in_text": "Prézélus et al., 2021",
+      "narrative": "Prézélus et al. (2021)",
+      "bib": "Prézélus, F., Tiruta-Barna, L., Remigy, J.C., Guigui, C., 2021. Process-based LCA of ultrafiltration for drinking water production. Water Res. 199, 117156. https://doi.org/10.1016/j.watres.2021.117156"
+    },
     "rasmussen2006": {
       "key": "rasmussen2006",
       "authors": [
@@ -2021,6 +2053,14 @@
       "narrative": "Tang et al. (2019)",
       "bib": "Tang, S., Zhang, L., Peng, Y., Liu, J., Zhang, Z., 2019. Fenton cleaning strategy for ceramic membrane fouling in wastewater treatment. J. Environ. Sci. 85, 189-199. https://doi.org/10.1016/j.jes.2019.06.010"
     },
+    "vilen2022": {
+      "key": "vilen2022",
+      "year": 2022,
+      "year_display": "2022",
+      "in_text": "Vilén et al., 2022",
+      "narrative": "Vilén et al. (2022)",
+      "bib": "Vilén, A., Laurell, P., Vahala, R., 2022. Comparative life cycle assessment of activated carbon production from various raw materials. J. Environ. Manage. 324, 116356. https://doi.org/10.1016/j.jenvman.2022.116356"
+    },
     "villacorte2015": {
       "key": "villacorte2015",
       "authors": [
@@ -2147,6 +2187,14 @@
       "in_text": "Yu et al., 2018",
       "narrative": "Yu et al. (2018)",
       "bib": "Yu, W., Liu, T., Crawshaw, J.P., Liu, T., Graham, N.J.D., 2018. Ultrafiltration and nanofiltration membrane fouling by natural organic matter: Mechanisms and mitigation by pre-ozonation and pH. Water Res. 139, 353-362. https://doi.org/10.1016/j.watres.2018.04.025"
+    },
+    "zhang2024lca": {
+      "key": "zhang2024lca",
+      "year": 2024,
+      "year_display": "2024",
+      "in_text": "Zhang et al., 2024",
+      "narrative": "Zhang et al. (2024)",
+      "bib": "Zhang, P., Ma, B., Zheng, G., Li, F., Zhang, W., Gu, J., et al., 2024. Unveiling the greenhouse gas emissions of drinking water treatment plant throughout the construction and operation stages based on life cycle assessment. Ecotoxicol. Environ. Saf. 272, 116043. https://doi.org/10.1016/j.ecoenv.2024.116043"
     }
   }
 }

@@ -15,10 +15,17 @@ Audit_Block,Target_Model,R2,RMSE,MAE
 "Multi-Horizon H=110 min (6-Fold CV, n=158 core)",Rt_110 (10^12 m-1) [SA-MRML-ET],0.87,3.2006,2.0641
 "Multi-Horizon H=110 min (6-Fold CV, n=158 core)",Rt_110 (10^12 m-1) [SA-MRML-Ridge],0.786,4.098,2.5092
 "Multi-Horizon H=110 min (6-Fold CV, n=158 core)",E_pump_110 (kWh) [V_hat * e_spec_ET],0.729,0.014,0.0099
+"Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",V_set (m3) [SA-ARML-ET + cyc_set],0.708,0.3577,0.2589
+"Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",V_set (m3) [SA-ARML-Ridge + cyc_set],0.76,0.324,0.2349
 "Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",Rt_set (10^12 m-1) [SA-MRML-ET + cyc_set],0.546,8.0704,3.5845
 "Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",Rt_set (10^12 m-1) [SA-MRML-Ridge + cyc_set],0.546,8.0708,3.9034
+"Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",E_pump_set (kWh) [V_hat_ET * e_spec_ET],0.418,0.0363,0.0252
+"Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",E_pump_set (kWh) [V_hat_Ridge * e_spec_Ridge],0.453,0.0352,0.0245
 "True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Persistence at 25 min,0.518,2.315,2.257
-"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Linear-Slope 25 min (dRt/dt),-0.832,4.514,3.992
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Const-Ratio Anchor (Rt25 * 1.66x train med),-9.069,10.581,10.313
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Early-O3 Const-Ratio (Rt25 * 1.39x),-1.594,5.371,5.16
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Early-O3 Const-Additive (Rt25 + 2.12),0.974,0.535,0.451
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Linear-Slope 25 min (dRt/dt),-0.289,3.785,3.139
 "True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Linear-Slope 25 min (dRt/dv),0.024,3.294,2.696
 "True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Direct-Log-Ridge,-1.773,5.552,5.304
 "True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Direct-Log-Huber,-2.0,5.775,5.523
@@ -39,7 +46,19 @@ Audit_Block,Target_Model,R2,RMSE,MAE
 "True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-MRML-HGBR,-3.816,7.318,6.955
 "True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-MRML-GPR,-4.276,7.659,7.027
 True OOD Task A2 Ridge Alpha Sensitivity (n=23),"SA-MRML-Ridge (fixed alpha=20, neg_z=8/23)",0.574,2.175,1.978
+True OOD Task A2 Ridge Alpha Sensitivity (n=23),"SA-MRML-Ridge (fixed alpha=20 + structural max(z,0))",0.655,1.959,1.802
 True OOD Task A2 Ridge Alpha Sensitivity (n=23),"SA-MRML-Ridge (fixed alpha=50, neg_z=0/23)",0.898,1.066,0.93
+Second OOD Stress Test: Leave 2 Highest-Load PACl+sPAC Runs Out (n=16),Persistence at 25 min,-0.046,14.289,10.688
+Second OOD Stress Test: Leave 2 Highest-Load PACl+sPAC Runs Out (n=16),Direct-Log-ET,0.255,12.059,7.363
+Second OOD Stress Test: Leave 2 Highest-Load PACl+sPAC Runs Out (n=16),SA-ARML-Huber,0.503,9.847,4.87
+Second OOD Stress Test: Leave 2 Highest-Load PACl+sPAC Runs Out (n=16),SA-MRML-Ridge (inner-CV),0.61,8.725,4.945
+Second OOD Stress Test: Leave 2 Highest-Load PACl+sPAC Runs Out (n=16),SA-MRML-ET,0.783,6.506,4.592
+"Feature Ablation Task A2 (6-Fold CV, n=158)",SA-MRML-ET [Pure-Hydraulic 10-Feat (No Doses)],0.799,3.979,2.297
+"Feature Ablation Task A2 (True OOD, n=23)",SA-MRML-ET [Pure-Hydraulic 10-Feat (No Doses)],-3.933,7.406,6.997
+"Feature Ablation Task A2 (6-Fold CV, n=158)",SA-MRML-ET [Low-VIF 9-Feat Basis (Max VIF<10)],0.871,3.19,2.075
+"Feature Ablation Task A2 (True OOD, n=23)",SA-MRML-ET [Low-VIF 9-Feat Basis (Max VIF<10)],0.87,1.201,0.979
+"True OOD Task A2 20-Seed Robustness (seeds 0-19, n=23)","SA-MRML-ET (13f pure dose; R2 range 0.924-0.956, SD 0.009)",0.949,0.752,0.642
+"True OOD Task A2 20-Seed Robustness (seeds 0-19, n=23)","SA-MRML-ET (15f w/ dummies; R2 range 0.342-0.757, SD 0.088)",0.619,2.058,1.806
 "True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Physics Zero-Drift Baseline,0.91,0.896,0.715
 "True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Direct-Log-Ridge,-12.937,11.163,10.938
 "True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Direct-Log-Huber,-7.997,8.969,8.796

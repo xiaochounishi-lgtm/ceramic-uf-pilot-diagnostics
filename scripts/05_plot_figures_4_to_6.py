@@ -25,7 +25,16 @@ Publication-grade (600 DPI PNG + Vector PDF & SVG) plotting script:
 
 import os
 import warnings
+from decimal import Decimal, ROUND_HALF_UP
 warnings.filterwarnings("ignore")
+
+def fmt_hu(val, dec=2, signed=False):
+    q = Decimal("1." + "0" * dec) if dec > 0 else Decimal("1")
+    d = Decimal(str(float(val))).quantize(q, rounding=ROUND_HALF_UP)
+    s = f"{d}"
+    if signed and d > 0:
+        return "+" + s
+    return s
 
 import numpy as np
 import pandas as pd
@@ -138,7 +147,7 @@ def plot_figure_3():
     ax.plot(lims, lims, "k--", lw=1.0)
     ax.fill_between(lims, [l * 0.85 for l in lims], [l * 1.15 for l in lims], color="#9CA3AF", alpha=0.14, label=r"$\pm$15% band")
     ax.text(0.03, 0.96,
-            f"13 Pure Features, Fold-Clipped Curv. (n={len(oa)})\n"
+            f"13 Physical+Dose Feat., Fold-Clipped (n={len(oa)})\n"
             + rf"SA-ARML-GPR: $R^2$={r2_ag:.3f}, MAE={mae_ag:.3f} m$^3$" + "\n"
             + f"95% UQ: PICP={cov_v:.1f}% | NMPIW={nmpiw_v:.1f}%\n"
             + rf"SA-ARML-Ridge: {r2_rg:.3f} | ET: {r2_ae:.3f}" + "\n"
@@ -193,35 +202,36 @@ def plot_figure_3():
     add_panel_label(ax, "c", x=-0.16, y=1.08)
     rt2_t = ob["rt2_true"].values
     comp_models = [
-        ("Direct\nGPR",   ob["Rt2_Direct-Log-GPR"].values,  "#B0B7C0"),
-        ("Direct\nHGBR",  ob["Rt2_Direct-Log-HGBR"].values, "#9CA3AF"),
-        ("Direct\nRF",    ob["Rt2_Direct-Log-RF"].values,   "#6B7280"),
-        ("MRML\nGPR",     ob["Rt2_SA-MRML-GPR"].values,     "#C4B5FD"),
-        ("MRML\nHuber",   ob["Rt2_SA-MRML-Huber"].values,   "#9D5FB0"),
-        ("MRML\nRF",      ob["Rt2_SA-MRML-RF"].values,      "#7A287B"),
-        ("ARML\nRF",      ob["Rt2_SA-ARML-RF"].values,      "#1A8F73"),
-        ("Zero-\nDrift",  ob["rt1_init"].values,            "#4C8CC8"),
+        ("Dir-Log\nGPR",   ob["Rt2_Direct-Log-GPR"].values,   "#B0B7C0"),
+        ("Dir-Log\nHGBR",  ob["Rt2_Direct-Log-HGBR"].values,  "#9CA3AF"),
+        ("Dir-Log\nRF",    ob["Rt2_Direct-Log-RF"].values,    "#6B7280"),
+        ("Dir-Log\nHuber", ob["Rt2_Direct-Log-Huber"].values, "#4B5563"),
+        ("MRML\nGPR",      ob["Rt2_SA-MRML-GPR"].values,      "#C4B5FD"),
+        ("MRML\nHuber",    ob["Rt2_SA-MRML-Huber"].values,    "#9D5FB0"),
+        ("MRML\nRF",       ob["Rt2_SA-MRML-RF"].values,       "#7A287B"),
+        ("ARML\nRF",       ob["Rt2_SA-ARML-RF"].values,       "#1A8F73"),
+        ("Zero-\nDrift",   ob["rt1_init"].values,             "#4C8CC8"),
     ]
     maes = [mean_absolute_error(rt2_t, m[1]) for m in comp_models]
     r2s  = [r2_score(rt2_t, m[1]) for m in comp_models]
     x_m = np.arange(len(comp_models))
-    bars = ax.bar(x_m, maes, width=0.62, color=[m[2] for m in comp_models], edgecolor="#1F2937", lw=0.6)
+    bars = ax.bar(x_m, maes, width=0.64, color=[m[2] for m in comp_models], edgecolor="#1F2937", lw=0.6)
     for bar, mval, rv in zip(bars, maes, r2s):
         ax.text(bar.get_x() + bar.get_width() / 2, mval + 0.06, f"{mval:.3f}\n({rv:.2f})",
-                ha="center", va="bottom", fontsize=4.85, color="#111827")
+                ha="center", va="bottom", fontsize=4.55, color="#111827")
     w_rf = w_df[(w_df.Task == "B1_PostBW_Rt2") & (w_df.Model_B == "Direct-Log-RF")].iloc[0]
     w_zd = w_df[(w_df.Task == "B1_PostBW_Rt2") & (w_df.Model_A == "SA-MRML-RF") & (w_df.Model_B == "Zero-Drift Baseline")].iloc[0]
-    ax.plot([2, 2, 5, 5], [2.42, 2.54, 2.54, 2.42], color="#7A287B", lw=0.95)
+    ax.plot([2, 2, 6, 6], [2.42, 2.54, 2.54, 2.42], color="#7A287B", lw=0.95)
     c_exp = int(np.floor(np.log10(w_rf.Cycle_p_Holm)))
     c_man = w_rf.Cycle_p_Holm / (10.0 ** c_exp)
-    ax.text(3.5, 2.58, rf"{w_rf.Delta_MAE_pct:+.1f}% vs Direct-RF" + "\n"
+    ax.text(4.0, 2.58, rf"{w_rf.Delta_MAE_pct:+.1f}% vs Dir-Log-RF" + "\n"
             + rf"(cycle $p = {c_man:.1f}\times 10^{{{c_exp}}}$, run $p = {w_rf.RunCluster_p_Holm:.2f}$)",
-            ha="center", va="bottom", fontsize=5.15, fontweight="bold", color="#7A287B")
-    ax.text(6.45, 1.88, f"vs Zero-Drift:\nrun $p$={w_zd.RunCluster_p_Holm:.2f} (n.s.)",
-            ha="center", va="bottom", fontsize=5.1, color="#1F5A96", style="italic")
+            ha="center", va="bottom", fontsize=5.05, fontweight="bold", color="#7A287B")
+    ax.text(7.45, 1.88, f"vs Zero-Drift:\nrun $p$={w_zd.RunCluster_p_Holm:.2f} (n.s.)",
+            ha="center", va="bottom", fontsize=4.95, color="#1F5A96", style="italic")
     ax.text(0.98, 0.96, "Bar labels: MAE ($R^2$)", transform=ax.transAxes, ha="right", va="top",
             fontsize=5.2, color="#4B5563", bbox=dict(boxstyle="round,pad=0.14", fc="#F9FAFB", ec="#E5E7EB", lw=0.5))
-    ax.set_xticks(x_m); ax.set_xticklabels([m[0] for m in comp_models], fontsize=5.55)
+    ax.set_xticks(x_m); ax.set_xticklabels([m[0] for m in comp_models], fontsize=5.15)
     ax.set_ylabel(r"Pre-BW $R_{t2,\mathrm{init}}$ MAE (10$^{12}$ m$^{-1}$)")
     ax.set_ylim(0, 3.72)
     ax.set_title("Task B1: Pre-BW Models vs Zero-Drift (12 Features)", pad=8)
@@ -284,17 +294,17 @@ def plot_figure_4():
         return float(m.iloc[0]["R2"])
 
     entries_a = [
-        ("SA-MRML-ET (13f)",          get_r2("SA-MRML-ET"),                "#7A287B"),
+        ("Early-O3 Add (+2.12)",      get_r2("Early-O3 Const-Additive"),   "#0F766E"),
+        ("SA-MRML-ET (20s med)",      get_r2("13f pure dose"),             "#7A287B"),
         ("SA-ARML-Huber",             get_r2("SA-ARML-Huber"),             "#1A8F73"),
         ("SA-MRML-Ridge (CV α=50)",   get_r2("inner-CV alpha=50"),         "#1F5A96"),
         ("Direct-Log-RF",             get_r2("Direct-Log-RF"),             "#6B7280"),
-        ("SA-MRML-Ridge (α=20,8 neg)",get_r2("fixed alpha=20"),            "#F59E0B"),
+        ("SA-MRML-Ridge (α=20,8 neg)",get_r2("fixed alpha=20, neg_z"),     "#F59E0B"),
         ("Persistence (25 min)",      get_r2("Persistence at 25 min"),     "#4C8CC8"),
         ("Lin-Slope (dRt/dv)",        get_r2("Linear-Slope 25 min (dRt/dv)"), "#9CA3AF"),
-        ("SA-MRML-RF",                get_r2("SA-MRML-RF"),                "#C0392B"),
         ("Lin-Slope (dRt/dt)",        get_r2("Linear-Slope 25 min (dRt/dt)"), "#9CA3AF"),
+        ("SA-MRML-RF",                get_r2("SA-MRML-RF"),                "#C0392B"),
         ("Direct-Log-ET",             get_r2("Direct-Log-ET"),             "#6B7280"),
-        ("SA-MRML-HGBR",              get_r2("SA-MRML-HGBR"),              "#C0392B"),
         ("SA-MRML-GPR",               get_r2("SA-MRML-GPR"),               "#C0392B"),
     ]
     entries_a = entries_a[::-1]  # top performer at top
@@ -316,7 +326,7 @@ def plot_figure_4():
     ax.set_yticklabels([e[0] for e in entries_a], fontsize=5.8)
     ax.set_xlim(-2.35, 1.38)
     ax.set_xlabel(r"True OOD $R^2$ on Unseen Late-Autumn O$_3$ (n=23)")
-    ax.set_title(r"Task A2 True OOD: All 6 Learners & $\alpha$ Shrinkage", pad=8)
+    ax.set_title(r"Task A2 True OOD: Representative Learners & $\alpha$ Shrinkage", pad=8)
 
     # --- Panel b: Cycle-by-Cycle Hardened OOD Trajectory (Oct 18-21, n=23) ---
     ax = axes[0, 1]
@@ -324,7 +334,7 @@ def plot_figure_4():
     idx_c = np.arange(1, len(ood_p) + 1)
     ax.plot(idx_c, ood_p["rt_110_true"], "ko-", ms=3.8, lw=1.6, label=r"Observed $R_{t,110}$", zorder=6)
     ax.plot(idx_c, ood_p["SA-MRML-ET"], "s-", color="#7A287B", ms=3.3, lw=1.35,
-            label=rf"SA-MRML-ET ($R^2$={r2_score(ood_p['rt_110_true'], ood_p['SA-MRML-ET']):.3f})")
+            label=rf"SA-MRML-ET (seed 42: {r2_score(ood_p['rt_110_true'], ood_p['SA-MRML-ET']):.3f})")
     ax.plot(idx_c, ood_p["SA-MRML-Ridge"], "^-", color="#1F5A96", ms=3.3, lw=1.35,
             label=rf"SA-MRML-Ridge $\alpha$=50 ({r2_score(ood_p['rt_110_true'], ood_p['SA-MRML-Ridge']):.3f})")
     ax.plot(idx_c, ood_p["Persistence"], ":", color="#4C8CC8", lw=1.3,
@@ -373,14 +383,14 @@ def plot_figure_4():
     r2s_b  = [e[1] for e in entries_b]
     ax.barh(yb, maes_b, height=0.65, color=[e[3] for e in entries_b], edgecolor="#1F2937", lw=0.5, alpha=0.88)
     for yi, mv, rv in zip(yb, maes_b, r2s_b):
-        ax.text(mv + 0.22, yi, f"MAE={mv:.2f} ($R^2$={rv:+.2f})", va="center", ha="left",
+        ax.text(mv + 0.22, yi, f"MAE={fmt_hu(mv, 2)} ($R^2$={fmt_hu(rv, 2, signed=True)})", va="center", ha="left",
                 fontsize=5.2, fontweight="bold" if yi == len(entries_b) - 1 else "normal",
                 color="#1F5A96" if yi == len(entries_b) - 1 else "#1F2937")
     ax.set_yticks(yb)
     ax.set_yticklabels([e[0] for e in entries_b], fontsize=5.9)
     ax.set_xlim(0, 19.8)
     ax.set_xlabel(r"True OOD Pre-BW $R_{t2,\mathrm{init}}$ MAE (10$^{12}$ m$^{-1}$, n=21)")
-    ax.set_title("Task B1 True OOD: Zero-Drift Beats All 18 ML Models", pad=8)
+    ax.set_title("Task B1 True OOD: Zero-Drift Beats All 18 ML (9 Shown)", pad=8)
 
     # --- Panel d: Multi-Horizon H = 60/90/110 min + Short-Cycle Inclusion Sensitivity ---
     ax = axes[1, 1]
@@ -543,7 +553,7 @@ def plot_figure_5():
     cb.set_ticklabels([str(t) for t in cb_ticks_orig])
     cb.set_label(r"Mean |SHAP Inter.| ($\times 10^{-3}$, $\sqrt{\cdot}$ scale)", fontsize=6.1)
     cb.ax.tick_params(labelsize=6.1)
-    ax_d.set_title("13-Feat Physical Interactions (Zero Dummies)", pad=8)
+    ax_d.set_title("Top 7 of 13 Physical–Dose Interactions", pad=8)
 
     save_fig(fig, "Figure_5")
 
@@ -590,8 +600,8 @@ def plot_figure_6():
     h_rg  = ax.scatter([], [], marker="^", s=26, color="#0284C7", edgecolors="white", lw=0.55, label="SA-MRML-Ridge (+Keep)")
     ax.legend(handles=[h_fix, h_90, h_kn, h_et, h_rg], loc="upper right", fontsize=5.2)
 
-    ax.text(55.5, 29.5, "PACl: Knee +19.5%\nET/Ridge +12.3%", fontsize=5.4, fontweight="bold", color=PAL["PAC"])
-    ax.text(60.5, 24.8, r"O$_3$ Early (+0.2–1.4%)", fontsize=5.4, fontweight="bold", color=PAL["O3_Early"])
+    ax.text(55.5, 29.5, "PACl: Knee +18.7%\nET/Ridge +12.3%", fontsize=5.4, fontweight="bold", color=PAL["PAC"])
+    ax.text(60.5, 24.8, r"O$_3$ Early (+0.2–1.5%)", fontsize=5.4, fontweight="bold", color=PAL["O3_Early"])
     ax.text(78.2, 22.8, "PACl+sPAC:\nKnee +10.6%\nET +6.8%/Rg +8.7%", fontsize=5.25, fontweight="bold", color=PAL["PAC+sPAC"])
     ax.text(75.5, 13.7, r"O$_3$ Late Hardened" + "\n(ET 78% Keep;\nOracle 100% Keep)", fontsize=5.3, fontweight="bold", color=PAL["O3_Late"])
 
@@ -620,20 +630,20 @@ def plot_figure_6():
     cs0 = ax.contour(EB, EP, Z_pg, levels=[0.0], colors=["#111827"], linewidths=1.8)
     ax.clabel(cs0, fmt={0.0: "SA-MRML-ET 0%"}, inline=True, fontsize=5.35, manual=[(35.0, 62.5)])
     ax.contour(EB, EP, Z_90, levels=[0.0], colors=["#0F5C49"], linestyles="--", linewidths=1.6)
-    ax.annotate(f"Fixed 90m 0%\n({eb_c_90:.1f} Wh | {eb_c_90_m2:.2f}/m$^2$)", xy=(eb_c_90, 60.0), xytext=(33.8, 72.0),
-                ha="left", va="center", fontsize=4.9, fontweight="bold", color="#0F5C49",
+    ax.annotate(f"Fixed 90m 0%\n({eb_c_90:.1f} Wh | {eb_c_90_m2:.2f} Wh m$^{{-2}}$)", xy=(eb_c_90, 60.0), xytext=(31.5, 72.0),
+                ha="left", va="center", fontsize=4.8, fontweight="bold", color="#0F5C49",
                 bbox=dict(boxstyle="round,pad=0.11", fc="white", ec="none", alpha=0.90),
                 arrowprops=dict(arrowstyle="->", color="#0F5C49", lw=0.85))
 
     ax.scatter([15.0, 45.0, eb_c_90], [60.0, 60.0, 60.0], s=[40, 40, 32],
                color=["#1F5A96", "#B91C1C", "#0F5C49"], edgecolors="white", lw=0.85, zorder=7)
-    ax.text(11.0, 63.0, "Lower bound\n(15 Wh: $-$8.8%)", fontsize=5.15, fontweight="bold", color="#0F2C59",
-            bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.86))
+    ax.text(11.0, 62.5, "Lower bound (15 Wh)\nFrozen $-$8.8% | Re-Opt $-$9.7%", fontsize=4.8, fontweight="bold", color="#0F2C59",
+            bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.88))
     ax.annotate("45 Wh: ET +3.0%\n(90m $-$1.2%)", xy=(45.0, 59.5), xytext=(28.5, 49.5),
                 ha="left", va="center", fontsize=4.95, fontweight="bold", color="#991B1B",
                 bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.88),
                 arrowprops=dict(arrowstyle="->", color="#991B1B", lw=0.8))
-    ax.text(11.0, 46.5, "PACl+sPAC 2$\\times$ head\n(90 Wh): $\\Delta$SEC +8.4%", fontsize=4.9, color="#111827",
+    ax.text(11.0, 46.5, "PACl+sPAC 90 Wh:\n+8.4% frozen | +4.7% re-opt", fontsize=4.75, color="#111827",
             bbox=dict(boxstyle="round,pad=0.12", fc="#F9FAFB", ec="#9CA3AF", lw=0.5, alpha=0.90))
 
     cb2 = plt.colorbar(cf, ax=ax, fraction=0.044, pad=0.02)
@@ -656,11 +666,11 @@ def plot_figure_6():
     add_panel_label(ax, "c", x=-0.24, y=1.08)
     # Tiered horizontal ranges contrasting scheduling delta, skid dilution artifact, Scope 2, and Scope 3!
     items = [
-        ("sPAC Adsorbent\n(Scope 3, Lit.)",         25.0, 110.0, "#B91C1C", "25–110 (dominates)"),
+        ("sPAC + Milling\n(Scope 3, Lit.)",         26.5, 120.0, "#B91C1C", "26.5–120 (dominates)"),
         ("UF Hydraulic Base\n(Scope 2, Obs. Pilot)", 42.7, 101.8, "#1F5A96", "42.7–101.8"),
-        ("PACl Coagulant\n(Scope 3, Lit.)",          2.5,  11.0, "#1A8F73", "2.5–11.0"),
+        ("PACl Coagulant\n(Scope 3, Form Span)",     2.0,  18.0, "#1A8F73", "2.0–18.0"),
         (r"On-site O$_3$ Gen." + "\n(Scope 2, Lit.)", 2.2,  10.2, "#E69F00", "2.2–10.2"),
-        ("Pure-Process ΔCO$_2$\n(Nat., 15–90 Wh)",  -4.1,   7.7, "#7A287B", "−4.1 to +7.7 (15–45: +3.2)"),
+        ("SA-MRML-ET ΔCO$_2$\n(Nat., 15–90 Wh)",    -4.1,   7.7, "#7A287B", "−4.1 to +7.7 (F60 Late-O$_3$: +30.6)"),
         ("+0.12 kW Aux. Bias\n(PACl Artifact)",     -5.2,   0.0, "#F59E0B", "−5.2 (dilution artifact)"),
     ][::-1]
     y_c = np.arange(len(items))
@@ -672,12 +682,12 @@ def plot_figure_6():
         else:
             ax.barh(yi, hi - lo, left=lo, height=0.56, color=clr, edgecolor="#111827", lw=0.6, alpha=0.85)
         x_txt = max(hi, 0) + 2.2
-        ax.text(x_txt, yi, txt, va="center", ha="left", fontsize=5.35, fontweight="bold",
-                color="#991B1B" if "dominates" in txt else ("#92400E" if "fake" in txt else "#1F2937"))
+        ax.text(x_txt, yi, txt, va="center", ha="left", fontsize=5.2, fontweight="bold",
+                color="#991B1B" if "dominates" in txt else ("#92400E" if "artifact" in txt else "#1F2937"))
     ax.axvline(0, color="#111827", lw=0.9)
     ax.set_yticks(y_c)
-    ax.set_yticklabels([x[0] for x in items], fontsize=6.0)
-    ax.set_xlim(-10, 152)
+    ax.set_yticklabels([x[0] for x in items], fontsize=5.9)
+    ax.set_xlim(-10, 178)
     ax.set_xlabel(r"Carbon Intensity / Marginal $\Delta$CO$_2$-eq (g CO$_2$-eq m$^{-3}$)")
     ax.set_title("Scope 2/3 Carbon Context vs Scheduling & Dilution Bias", pad=8)
 
@@ -715,9 +725,9 @@ def plot_figure_6():
             bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.88))
     ax.text(0.96, 3.0, "Zone II (n=32)\nModerate Stripping", va="bottom", ha="left", fontsize=5.0, fontweight="bold", color="#0F5C49",
             bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.88))
-    ax.text(7.55, 76, "Posterior Hardened\nBound (n=22: 21 Late-O$_3$)\n7.05$\\times$ [Run CI 2.70–7.10]\n(Not preventive CIP;\nOct 15–18 unlogged gap)",
-            va="top", ha="left", fontsize=4.95, fontweight="bold", color="#B91C1C",
-            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.88))
+    ax.text(7.55, 76, "Zone III (n=22): Hardened\n7.05$\\times$ [Run CI 2.70–7.10]\n(21 Late-O$_3$; posterior\nbound, not preventive CIP;\nOct 15–18 unlogged gap)",
+            va="top", ha="left", fontsize=4.85, fontweight="bold", color="#B91C1C",
+            bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.88))
     ax.annotate("Post-overload\nflush (88%)", xy=(19.3, 88.4), xytext=(11.2, 92.0),
                 fontsize=5.0, color=PAL["PAC+sPAC"], fontweight="bold",
                 arrowprops=dict(arrowstyle="->", color=PAL["PAC+sPAC"], lw=0.75))

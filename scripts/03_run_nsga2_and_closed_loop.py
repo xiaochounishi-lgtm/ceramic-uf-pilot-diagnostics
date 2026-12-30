@@ -92,21 +92,24 @@ for sid, g in plc[plc["active"]].groupby("seg_id"):
     lp_sm = pd.Series(lp).rolling(5, min_periods=1).median().values
     rt_sm = pd.Series(rt).rolling(5, min_periods=1).median().values
     V_gross = np.cumsum(q / 60.0)
-    # Raw hydraulic work (before pump efficiency division) so eta_p sweeps are exact!
-    E_hyd   = np.cumsum((tmp_mpa * q / 3.6) / 60.0)
+    # Raw hydraulic work (before pump efficiency division) + off-BEP parabolic centrifugal pump curve (R1-M2/R3-M1)
+    E_hyd = np.cumsum((tmp_mpa * q / 3.6) / 60.0)
+    eta_q = np.clip(0.60 - 0.18 * ((q / 1.25) - 1.0) ** 2, 0.35, 0.60)
+    E_pump_bep = np.cumsum((tmp_mpa * q / 3.6 / eta_q) / 60.0)
 
     long_cycles.append({
         "seg_id": int(sid), "proc": proc, "stage": c.stage, "rgrp": rgrp,
         "run_label": c.run_label, "dur": len(g), "cyc_set": int(c.cyc_set),
         "t_bw_min": t_bw_obs, "v_bw": v_bw, "bw_scale": bw_scale,
         "lp0": lp0, "rt0": rt0, "lp_sm": lp_sm, "rt_sm": rt_sm,
-        "V_gross": V_gross, "E_hyd": E_hyd, "meta": c,
+        "V_gross": V_gross, "E_hyd": E_hyd, "E_pump_bep": E_pump_bep, "meta": c,
     })
 
 cyc_lookup = {c["seg_id"]: c for c in long_cycles}
 
 
-def aggregate_conservative(cycle_idx_pairs, t_bw_override=None, p_base_kw=0.0, e_bw_std=E_BW_STD, eta_p=ETA_PUMP):
+def aggregate_conservative(cycle_idx_pairs, t_bw_override=None, p_base_kw=0.0, e_bw_std=E_BW_STD, eta_p=ETA_PUMP,
+                           bw_air_w=0.4, use_bep_curve=False, o3_hold_extra_kwh=0.0):
     """Exact mass- and time-conserving aggregation across cycles (ZERO Jensen's inequality bias!)."""
     sum_Vg = 0.0
     sum_Vn = 0.0
@@ -117,14 +120,16 @@ def aggregate_conservative(cycle_idx_pairs, t_bw_override=None, p_base_kw=0.0, e
     sum_Ebase = 0.0
     t_stops = []
     peak_rts = []
+    bw_wat_w = 1.0 - bw_air_w
     for c, idx in cycle_idx_pairs:
         t_bw = c["t_bw_min"] if t_bw_override is None else t_bw_override
         Vg = float(c["V_gross"][idx])
         Vbw = float(c["v_bw"])
         Vn = max(Vg - Vbw, 1e-4)
         Th = (idx + 1 + t_bw) / 60.0
-        Ep = float(c["E_hyd"][idx]) / eta_p
-        Eb = e_bw_std * float(c["bw_scale"])
+        Ep = float(c["E_pump_bep"][idx]) if use_bep_curve else (float(c["E_hyd"][idx]) / eta_p)
+        b_sc = (bw_air_w * c["meta"].bw_air / 15.0) + (bw_wat_w * c["meta"].bw_wat / 30.0)
+        Eb = e_bw_std * b_sc + (o3_hold_extra_kwh if c["proc"] == "O3" else 0.0)
         Ebase = p_base_kw * Th
         sum_Vg += Vg
         sum_Vn += Vn
@@ -185,17 +190,24 @@ class PureProcessParetoProblem(ElementwiseProblem):
 
 
 def pick_nsga2_knee(cycles_sub, pop_size=80, n_gen=70, seed=42):
+    """Select Pareto knee using the EXACT SAME linear relative utility Eq. (S5) as ML/Oracle (R2-M6/R3-M2)."""
     res = minimize(
         PureProcessParetoProblem(cycles_sub),
         NSGA2(pop_size=pop_size, eliminate_duplicates=True),
         get_termination("n_gen", n_gen), seed=seed, verbose=False,
     )
     F, X = res.F, res.X
-    f_min, f_max = F.min(axis=0), F.max(axis=0)
-    span = np.where((f_max - f_min) > 1e-8, f_max - f_min, 1.0)
-    F_norm = (F - f_min) / span
-    w = np.array([W_PROD, W_SEC, W_RT])
-    knee_idx = int(np.argmin(np.sqrt(np.sum(w * (F_norm ** 2), axis=1))))
+    ref = aggregate_conservative([(c, c["dur"] - 1) for c in cycles_sub])
+    p_ref, s_ref, r_ref = ref["NetProd"], ref["SEC_proc"], max(ref["PeakRt"], 0.1)
+    net_prod = -F[:, 0]
+    sec_proc = F[:, 1] / (EF_NATIONAL * 1000.0)
+    peak_rt  = F[:, 2]
+    u_eq_s5 = (
+        W_PROD * (net_prod / p_ref - 1.0)
+        - W_SEC * (sec_proc / s_ref - 1.0)
+        - W_RT * (peak_rt / r_ref - 1.0)
+    )
+    knee_idx = int(np.argmax(u_eq_s5))
     return F, X, knee_idx
 
 
@@ -249,83 +261,81 @@ pd.concat(pareto_frames, ignore_index=True).to_csv(os.path.join(DATA_OUT, "nsga2
 # ==============================================================================
 # 2. COUPLED SA-MRML MULTI-HORIZON CONTROLLER OVER {60, 90, 110, Keep-Actual}!
 # ==============================================================================
-def eval_cand_metrics(V_H, E_pH, rt_H, H_min, c):
+def eval_cand_metrics(V_H, E_pH, rt_H, H_min, c, e_bw_std=E_BW_STD, eta_p=ETA_PUMP, bw_air_w=0.4, o3_hold_extra_kwh=0.0):
     Vn = max(V_H - c["v_bw"], 1e-4)
     Th = (H_min + c["t_bw_min"]) / 60.0
     prod = 24.0 * Vn / Th
-    sec = (E_pH + E_BW_STD * c["bw_scale"]) / Vn
-    return prod, sec, rt_H
+    b_sc = (bw_air_w * c["meta"].bw_air / 15.0) + ((1.0 - bw_air_w) * c["meta"].bw_wat / 30.0)
+    e_p_adj = E_pH * (ETA_PUMP / eta_p)
+    e_b = e_bw_std * b_sc + (o3_hold_extra_kwh if c["proc"] == "O3" else 0.0)
+    sec = (e_p_adj + e_b) / Vn
+    waste = 1000.0 * c["v_bw"] / Vn
+    return prod, sec, rt_H, waste
+
+
+def solve_ml_decisions(e_bw_std=E_BW_STD, eta_p=ETA_PUMP, w_p=W_PROD, w_s=W_SEC, w_r=W_RT, w_w=0.0,
+                       bw_air_w=0.4, max_waste=None, o3_hold_extra_kwh=0.0):
+    rows = []
+    for _, r in mh_df.iterrows():
+        sid = int(r["seg_id"])
+        c = cyc_lookup[sid]
+        kw = dict(e_bw_std=e_bw_std, eta_p=eta_p, bw_air_w=bw_air_w, o3_hold_extra_kwh=o3_hold_extra_kwh)
+
+        def pick_opt(m_dict):
+            p_ref, s_ref, r_ref, w_ref = m_dict["keep"]
+            best_k, best_u = "keep", -1e9
+            for k in CAND_KEYS:
+                if (max_waste is not None) and (k != "keep") and (m_dict[k][3] > max_waste):
+                    continue
+                u = (
+                    w_p * (m_dict[k][0] / p_ref - 1.0)
+                    - w_s * (m_dict[k][1] / s_ref - 1.0)
+                    - w_r * (m_dict[k][2] / max(r_ref, 0.1) - 1.0)
+                    - w_w * (m_dict[k][3] / max(w_ref, 0.1) - 1.0)
+                )
+                if u > best_u:
+                    best_u, best_k = u, k
+            return best_k
+
+        pred_m = {
+            60:     eval_cand_metrics(r["V_hat_60"],  r["E_pump_hat_60"],  r["rt_hat_60"],  60, c, **kw),
+            90:     eval_cand_metrics(r["V_hat_90"],  r["E_pump_hat_90"],  r["rt_hat_90"],  90, c, **kw),
+            110:    eval_cand_metrics(r["V_hat_110"], r["E_pump_hat_110"], r["rt_hat_110"], 110, c, **kw),
+            "keep": eval_cand_metrics(r["V_hat_set"], r["E_pump_hat_set"], r["rt_hat_set"], c["cyc_set"], c, **kw),
+        }
+        pred_rg = {
+            60:     eval_cand_metrics(r["V_hat_ridge_60"],  r["E_pump_hat_ridge_60"],  r["rt_hat_ridge_60"],  60, c, **kw),
+            90:     eval_cand_metrics(r["V_hat_ridge_90"],  r["E_pump_hat_ridge_90"],  r["rt_hat_ridge_90"],  90, c, **kw),
+            110:    eval_cand_metrics(r["V_hat_ridge_110"], r["E_pump_hat_ridge_110"], r["rt_hat_ridge_110"], 110, c, **kw),
+            "keep": eval_cand_metrics(r["V_hat_ridge_set"], r["E_pump_hat_ridge_set"], r["rt_hat_ridge_set"], c["cyc_set"], c, **kw),
+        }
+        true_m = {
+            60:     eval_cand_metrics(r["V_60"],  r["E_pump_60"],  r["rt_60"],  60, c, **kw),
+            90:     eval_cand_metrics(r["V_90"],  r["E_pump_90"],  r["rt_90"],  90, c, **kw),
+            110:    eval_cand_metrics(r["V_110"], r["E_pump_110"], r["rt_110"], 110, c, **kw),
+            "keep": eval_cand_metrics(r["V_act"], r["E_pump_act"], r["rt_act"], c["dur"], c, **kw),
+        }
+        H_pgml   = pick_opt(pred_m)
+        H_ridge  = pick_opt(pred_rg)
+        H_oracle = pick_opt(true_m)
+        rows.append({
+            "seg_id": sid, "proc": c["proc"], "stage": c["stage"], "rgrp": c["rgrp"],
+            "run_label": c["run_label"], "dur": c["dur"], "cyc_set": c["cyc_set"],
+            "H_pgml": str(H_pgml), "H_ridge": str(H_ridge), "H_oracle": str(H_oracle),
+            "H_pgml_min": c["dur"] if H_pgml == "keep" else int(H_pgml),
+            "H_ridge_min": c["dur"] if H_ridge == "keep" else int(H_ridge),
+            "H_oracle_min": c["dur"] if H_oracle == "keep" else int(H_oracle),
+            "match_oracle": int(H_pgml == H_oracle),
+            "match_oracle_ridge": int(H_ridge == H_oracle),
+            "kept_actual_pgml": int(H_pgml == "keep"),
+            "kept_actual_ridge": int(H_ridge == "keep"),
+            "kept_actual_oracle": int(H_oracle == "keep"),
+        })
+    return pd.DataFrame(rows)
 
 
 CAND_KEYS = [60, 90, 110, "keep"]
-decision_rows = []
-for _, r in mh_df.iterrows():
-    sid = int(r["seg_id"])
-    c = cyc_lookup[sid]
-
-    # Online SA-MRML-ET predicted metrics over {60, 90, 110, Keep-Set (a priori cyc_set)}
-    pred_m = {
-        60:     eval_cand_metrics(r["V_hat_60"],  r["E_pump_hat_60"],  r["rt_hat_60"],  60, c),
-        90:     eval_cand_metrics(r["V_hat_90"],  r["E_pump_hat_90"],  r["rt_hat_90"],  90, c),
-        110:    eval_cand_metrics(r["V_hat_110"], r["E_pump_hat_110"], r["rt_hat_110"], 110, c),
-        "keep": eval_cand_metrics(r["V_hat_set"], r["E_pump_hat_set"], r["rt_hat_set"], c["cyc_set"], c),
-    }
-    p_ref_p, s_ref_p, r_ref_p = pred_m["keep"]
-    u_pred = {
-        k: W_PROD * (pred_m[k][0] / p_ref_p - 1.0)
-           - W_SEC * (pred_m[k][1] / s_ref_p - 1.0)
-           - W_RT * (pred_m[k][2] / max(r_ref_p, 0.1) - 1.0)
-        for k in CAND_KEYS
-    }
-    H_pgml = max(u_pred, key=u_pred.get)
-
-    # Online SA-MRML-Ridge (inner-CV) predicted metrics over identical {60, 90, 110, Keep-Set}
-    pred_rg = {
-        60:     eval_cand_metrics(r["V_hat_ridge_60"],  r["E_pump_hat_ridge_60"],  r["rt_hat_ridge_60"],  60, c),
-        90:     eval_cand_metrics(r["V_hat_ridge_90"],  r["E_pump_hat_ridge_90"],  r["rt_hat_ridge_90"],  90, c),
-        110:    eval_cand_metrics(r["V_hat_ridge_110"], r["E_pump_hat_ridge_110"], r["rt_hat_ridge_110"], 110, c),
-        "keep": eval_cand_metrics(r["V_hat_ridge_set"], r["E_pump_hat_ridge_set"], r["rt_hat_ridge_set"], c["cyc_set"], c),
-    }
-    p_ref_r, s_ref_r, r_ref_r = pred_rg["keep"]
-    u_ridge = {
-        k: W_PROD * (pred_rg[k][0] / p_ref_r - 1.0)
-           - W_SEC * (pred_rg[k][1] / s_ref_r - 1.0)
-           - W_RT * (pred_rg[k][2] / max(r_ref_r, 0.1) - 1.0)
-        for k in CAND_KEYS
-    }
-    H_ridge = max(u_ridge, key=u_ridge.get)
-
-    # Offline Oracle true metrics over identical {60, 90, 110, Keep-Actual}
-    true_m = {
-        60:     eval_cand_metrics(r["V_60"],  r["E_pump_60"],  r["rt_60"],  60, c),
-        90:     eval_cand_metrics(r["V_90"],  r["E_pump_90"],  r["rt_90"],  90, c),
-        110:    eval_cand_metrics(r["V_110"], r["E_pump_110"], r["rt_110"], 110, c),
-        "keep": eval_cand_metrics(r["V_act"], r["E_pump_act"], r["rt_act"], c["dur"], c),
-    }
-    p_ref_t, s_ref_t, r_ref_t = true_m["keep"]
-    u_true = {
-        k: W_PROD * (true_m[k][0] / p_ref_t - 1.0)
-           - W_SEC * (true_m[k][1] / s_ref_t - 1.0)
-           - W_RT * (true_m[k][2] / max(r_ref_t, 0.1) - 1.0)
-        for k in CAND_KEYS
-    }
-    H_oracle = max(u_true, key=u_true.get)
-
-    decision_rows.append({
-        "seg_id": sid, "proc": c["proc"], "stage": c["stage"], "rgrp": c["rgrp"],
-        "run_label": c["run_label"], "dur": c["dur"], "cyc_set": c["cyc_set"],
-        "H_pgml": str(H_pgml), "H_ridge": str(H_ridge), "H_oracle": str(H_oracle),
-        "H_pgml_min": c["dur"] if H_pgml == "keep" else int(H_pgml),
-        "H_ridge_min": c["dur"] if H_ridge == "keep" else int(H_ridge),
-        "H_oracle_min": c["dur"] if H_oracle == "keep" else int(H_oracle),
-        "match_oracle": int(H_pgml == H_oracle),
-        "match_oracle_ridge": int(H_ridge == H_oracle),
-        "kept_actual_pgml": int(H_pgml == "keep"),
-        "kept_actual_ridge": int(H_ridge == "keep"),
-        "kept_actual_oracle": int(H_oracle == "keep"),
-    })
-
-dec_df = pd.DataFrame(decision_rows)
+dec_df = solve_ml_decisions()
 dec_df.to_csv(os.path.join(DATA_OUT, "closed_loop_158_decisions.csv"), index=False, encoding="utf-8-sig")
 
 
@@ -394,19 +404,21 @@ for rgrp in REGIME_GROUPS:
             "Delta_PeakRt_pct": round(100.0 * (m["PeakRt"] / b["PeakRt"] - 1.0), 1),
         })
 
-    # Sensitivity checks (Table S10): Downtime equalization, Lower-bound E_bw=0.015, High-head PACl+sPAC E_bw=0.090, and +0.12 kW dilution!
+    # Sensitivity checks (Table S10): 45 Wh, 15 Wh, High-head 90 Wh, O3 Energized 9-min Hold (+20 Wh), Equalized 5-min, +0.12 kW!
     scen_list = [
-        ("Pure Process (Obs. down, E_bw=0.045 kWh)", None, 0.0,  0.045),
-        ("Pure Process (Phys. lower E_bw=0.015 kWh)", None, 0.0,  0.015),
-        ("Pure Process (Equalized 5-min BW, 0.045)",  5.0,  0.0,  0.045),
-        ("Pilot Skid Total (+0.12 kW cont. aux.)",    None, 0.12, 0.045),
+        ("Pure Process (Obs. down, E_bw=0.045 kWh)", None, 0.0,  0.045, 0.4, False, 0.0),
+        ("Pure Process (Phys. lower E_bw=0.015 kWh)", None, 0.0,  0.015, 0.4, False, 0.0),
+        ("Pure Process (Equalized 5-min BW, 0.045)",  5.0,  0.0,  0.045, 0.4, False, 0.0),
+        ("Pilot Skid Total (+0.12 kW cont. aux.)",    None, 0.12, 0.045, 0.4, False, 0.0),
     ]
     if rgrp == "PAC+sPAC":
-        scen_list.insert(2, ("Pure Process (High-head BW 2x E_bw=0.090 kWh)", None, 0.0, 0.090))
-    for scen_name, tbw_ov, pb_kw, ebw_v in scen_list:
-        sb = aggregate_conservative(p_act, t_bw_override=tbw_ov, p_base_kw=pb_kw, e_bw_std=ebw_v)
-        sp = aggregate_conservative(p_pg,  t_bw_override=tbw_ov, p_base_kw=pb_kw, e_bw_std=ebw_v)
-        s9 = aggregate_conservative(p_90,  t_bw_override=tbw_ov, p_base_kw=pb_kw, e_bw_std=ebw_v)
+        scen_list.insert(2, ("Pure Process (High-head BW 2x E_bw=0.090 kWh)", None, 0.0, 0.090, 0.4, False, 0.0))
+    if rgrp in ("O3_Early", "O3_Late"):
+        scen_list.insert(2, ("Pure Process (Energized 9-min Hold +0.020 kWh)", None, 0.0, 0.045, 0.4, False, 0.020))
+    for scen_name, tbw_ov, pb_kw, ebw_v, air_w, bep_f, o3_ex in scen_list:
+        sb = aggregate_conservative(p_act, t_bw_override=tbw_ov, p_base_kw=pb_kw, e_bw_std=ebw_v, bw_air_w=air_w, use_bep_curve=bep_f, o3_hold_extra_kwh=o3_ex)
+        sp = aggregate_conservative(p_pg,  t_bw_override=tbw_ov, p_base_kw=pb_kw, e_bw_std=ebw_v, bw_air_w=air_w, use_bep_curve=bep_f, o3_hold_extra_kwh=o3_ex)
+        s9 = aggregate_conservative(p_90,  t_bw_override=tbw_ov, p_base_kw=pb_kw, e_bw_std=ebw_v, bw_air_w=air_w, use_bep_curve=bep_f, o3_hold_extra_kwh=o3_ex)
         sens_rows.append({
             "RegimeGroup": rgrp, "Scenario": scen_name,
             "Fixed_NetProd_m3_d": round(sb["NetProd"], 2), "PGML_NetProd_m3_d": round(sp["NetProd"], 2),
@@ -423,6 +435,81 @@ t4 = pd.DataFrame(t4_rows)
 t4.to_csv(os.path.join(TBL_OUT, "Table_4_ClosedLoop_LowCarbon_Optimization.csv"), index=False, encoding="utf-8-sig")
 sens_df = pd.DataFrame(sens_rows)
 sens_df.to_csv(os.path.join(TBL_OUT, "Table_S10_Carbon_Sensitivity_Municipal_Scaleup.csv"), index=False, encoding="utf-8-sig")
+
+# ==============================================================================
+# 2b. R3 DEEP SENSITIVITY TABLE (Table S10b): CLOSED-LOOP RE-OPTIMIZATION AT
+#     E_bw in {15, 30, 45, 60, 90} Wh, WATER-CONSTRAINED UTILITY, 0.6/0.4 AIR/WATER,
+#     OFF-BEP CENTRIFUGAL PUMP CURVE & LATE-O3 NEGATIVE BREAK-EVEN ANALYSIS!
+# ==============================================================================
+s10b_rows = []
+pac_reopt_ebw, pac_reopt_dsec = [], []
+for eb_wh in (15, 30, 45, 60, 90):
+    eb_kwh = eb_wh / 1000.0
+    d_re = solve_ml_decisions(e_bw_std=eb_kwh)
+    for rgrp in REGIME_GROUPS:
+        sd_re = d_re[d_re["rgrp"] == rgrp]
+        sd_fz = dec_df[dec_df["rgrp"] == rgrp]
+        b_re  = aggregate_conservative(build_pairs_for_mode(sd_re, "actual"), e_bw_std=eb_kwh)
+        m_re  = aggregate_conservative(build_pairs_for_mode(sd_re, "pgml"),   e_bw_std=eb_kwh)
+        m_fz  = aggregate_conservative(build_pairs_for_mode(sd_fz, "pgml"),   e_bw_std=eb_kwh)
+        dsec_re = 100.0 * (m_re["SEC_proc"] / b_re["SEC_proc"] - 1.0)
+        dsec_fz = 100.0 * (m_fz["SEC_proc"] / b_re["SEC_proc"] - 1.0)
+        if rgrp == "PAC" and eb_wh <= 55:
+            pac_reopt_ebw.append(eb_wh)
+            pac_reopt_dsec.append(dsec_re)
+        if (rgrp == "PAC") or (eb_wh in (15, 45, 90)):
+            s10b_rows.append({
+                "Audit_Block": "Closed-Loop Re-Optimization vs Frozen 45-Wh Trajectory",
+                "Regime": rgrp, "Scenario": f"E_bw = {eb_wh} Wh event-1 (Re-Opt SA-MRML-ET)",
+                "Avg_Cycle_min": round(m_re["t_stop"], 1),
+                "Delta_NetProd_pct": round(100.0 * (m_re["NetProd"] / b_re["NetProd"] - 1.0), 1),
+                "BW_Waste_L_m3": round(m_re["BW_Waste_L_m3"], 1),
+                "Delta_SEC_pct": round(dsec_re, 1),
+                "Comparison_Note": f"Frozen 45-Wh traj Delta SEC={dsec_fz:+.1f}% (Keep={int(sd_re['kept_actual_pgml'].sum())}/{len(sd_re)})",
+            })
+
+# Utility weight & explicit water-cap sensitivity on PACl + PACl+sPAC (R3-M2)
+for ulbl, ukw in [
+    ("Waste-Capped (BW Waste <= 25 L m-3; Eq. S5)", dict(max_waste=25.0)),
+    ("4-Obj Water-Weighted (0.35 Prod / 0.30 SEC / 0.15 Rt / 0.20 Waste)", dict(w_p=0.35, w_s=0.30, w_r=0.15, w_w=0.20)),
+    ("Energy-Priority Weights (0.25 Prod / 0.55 SEC / 0.20 Rt)", dict(w_p=0.25, w_s=0.55, w_r=0.20)),
+]:
+    d_u = solve_ml_decisions(**ukw)
+    for rgrp in ("PAC", "PAC+sPAC"):
+        sd_u = d_u[d_u["rgrp"] == rgrp]
+        bu = aggregate_conservative(build_pairs_for_mode(sd_u, "actual"))
+        mu = aggregate_conservative(build_pairs_for_mode(sd_u, "pgml"))
+        s10b_rows.append({
+            "Audit_Block": "Water-Constrained & Weight Sensitivity (E_bw=45 Wh)",
+            "Regime": rgrp, "Scenario": ulbl,
+            "Avg_Cycle_min": round(mu["t_stop"], 1),
+            "Delta_NetProd_pct": round(100.0 * (mu["NetProd"] / bu["NetProd"] - 1.0), 1),
+            "BW_Waste_L_m3": round(mu["BW_Waste_L_m3"], 1),
+            "Delta_SEC_pct": round(100.0 * (mu["SEC_proc"] / bu["SEC_proc"] - 1.0), 1),
+            "Comparison_Note": f"Peak Rt={mu['PeakRt']:.2f} ({100*(mu['PeakRt']/bu['PeakRt']-1):+.1f}%); Keep={int(sd_u['kept_actual_pgml'].sum())}/{len(sd_u)}",
+        })
+
+# 0.6 air / 0.4 water scaling & Off-BEP variable centrifugal pump efficiency curve (R1-M2/m4, R3-M1)
+for plbl, pkw in [
+    ("Air-Dominant BW Scaling (0.6 air / 0.4 water, 45 Wh)", dict(bw_air_w=0.6)),
+    ("Off-BEP Centrifugal Pump Efficiency Curve eta_p(Q) (45 Wh)", dict(use_bep_curve=True)),
+]:
+    for rgrp in REGIME_GROUPS:
+        sd_p = dec_df[dec_df["rgrp"] == rgrp]
+        bp = aggregate_conservative(build_pairs_for_mode(sd_p, "actual"), **pkw)
+        mp = aggregate_conservative(build_pairs_for_mode(sd_p, "pgml"), **pkw)
+        m9 = aggregate_conservative(build_pairs_for_mode(sd_p, 90), **pkw)
+        s10b_rows.append({
+            "Audit_Block": "Physical Parameter Sensitivity (Air/Water & Off-BEP Pump)",
+            "Regime": rgrp, "Scenario": plbl,
+            "Avg_Cycle_min": round(mp["t_stop"], 1),
+            "Delta_NetProd_pct": round(100.0 * (mp["NetProd"] / bp["NetProd"] - 1.0), 1),
+            "BW_Waste_L_m3": round(mp["BW_Waste_L_m3"], 1),
+            "Delta_SEC_pct": round(100.0 * (mp["SEC_proc"] / bp["SEC_proc"] - 1.0), 1),
+            "Comparison_Note": f"Base SEC={bp['SEC_proc']:.4f}, ET={mp['SEC_proc']:.4f}, Fixed90 Delta SEC={100*(m9['SEC_proc']/bp['SEC_proc']-1):+.1f}%",
+        })
+
+pd.DataFrame(s10b_rows).to_csv(os.path.join(TBL_OUT, "Table_S10b_Optimization_Utility_and_Boundary_Sensitivity.csv"), index=False, encoding="utf-8-sig")
 
 # ==============================================================================
 # 3. 2D (E_bw, eta_p) SENSITIVITY PHASE DIAGRAM FOR PACl (EXTENDED [10, 55] Wh + EXACT ANALYTICAL!)
@@ -472,6 +559,7 @@ np.savez_compressed(
     ebw_crit_pgml_060_m2=ebw_crit_pgml_060 * 1000.0 / 11.4, ebw_crit_f90_060_m2=ebw_crit_f90_060 * 1000.0 / 11.4,
     ebw_crit_pgml_045=ebw_crit_pgml_045, ebw_crit_pgml_075=ebw_crit_pgml_075,
     ebw_crit_f90_045=ebw_crit_f90_045, ebw_crit_f90_075=ebw_crit_f90_075,
+    pac_reopt_ebw=np.array(pac_reopt_ebw), pac_reopt_dsec=np.array(pac_reopt_dsec),
 )
 print(f"\n=== 2. 2D (E_bw, eta_p) EXACT ANALYTICAL BREAK-EVEN PHASE BOUNDARY (PACl, Delta SEC_proc = 0%) ===")
 print(f"  At nominal eta_p=0.60: SA-MRML-ET break-even E_bw* = {ebw_crit_pgml_060*1000:.2f} Wh ({ebw_crit_pgml_060*1000/11.4:.2f} Wh m^-2) | Fixed 90-min E_bw* = {ebw_crit_f90_060*1000:.2f} Wh ({ebw_crit_f90_060*1000/11.4:.2f} Wh m^-2)")
@@ -489,6 +577,10 @@ co2_lo, co2_hi = act_t4["CO2_GD_g_m3"].min(), act_t4["CO2_North_g_m3"].max()
 dnat_lo, dnat_hi = pure_s10["Delta_CO2_Nat_g_m3"].min(), pure_s10["Delta_CO2_Nat_g_m3"].max()
 dall_lo = min(pure_s10["Delta_CO2_GD_g_m3"].min(), pure_s10["Delta_CO2_Nat_g_m3"].min(), pure_s10["Delta_CO2_North_g_m3"].min())
 dall_hi = max(pure_s10["Delta_CO2_GD_g_m3"].max(), pure_s10["Delta_CO2_Nat_g_m3"].max(), pure_s10["Delta_CO2_North_g_m3"].max())
+# Full-strategy max carbon delta (including Fixed 60-min on Late O3 -> AUD-04!)
+late_act_nat = float(t4[(t4.RegimeGroup == "O3_Late") & (t4.Strategy == "Actual Fixed Schedule")]["CO2_Nat_g_m3"].iloc[0])
+late_f60_nat = float(t4[(t4.RegimeGroup == "O3_Late") & (t4.Strategy == "Fixed 60-min Timer")]["CO2_Nat_g_m3"].iloc[0])
+late_f60_dnat = late_f60_nat - late_act_nat
 
 s11_rows = [
     {
@@ -496,8 +588,8 @@ s11_rows = [
         "Regime": "PACl / PACl+sPAC / O3-Early / O3-Late",
         "Pilot_Dose_or_SEC": f"{sec_lo:.4f}–{sec_hi:.4f} kWh m-3 (Actual Fixed)",
         "Literature_EF_Range": "0.4403–0.6776 kg CO2-eq kWh-1 (2022 CN Grids)",
-        "Carbon_Intensity_g_CO2_m3": f"{co2_lo:.1f}–{co2_hi:.1f} (Nat. Delta: {dnat_lo:+.1f} to {dnat_hi:+.1f}; 3-Grid: {dall_lo:+.1f} to {dall_hi:+.1f})",
-        "Scope_and_Basis": "Scope 2; measured pilot PLC + Eq. (9) conserving aggregation (MEE and NBS, 2024)",
+        "Carbon_Intensity_g_CO2_m3": f"{co2_lo:.1f}–{co2_hi:.1f} (SA-MRML-ET Nat. Delta: {dnat_lo:+.1f} to {dnat_hi:+.1f}; All-Strategy incl. F60 Late-O3: up to {late_f60_dnat:+.1f})",
+        "Scope_and_Basis": "Scope 2; measured pilot PLC + Eq. (9) conserving aggregation (MEE and NBS, 2024; Prezelus et al., 2021)",
     },
     {
         "Emission_Component": "On-site Ozone Generation + Destruction (Scope 2, Literature Est.)",
@@ -505,23 +597,23 @@ s11_rows = [
         "Pilot_Dose_or_SEC": "0.005–0.015 kWh m-3 (10–15 kWh kg-1 O3)",
         "Literature_EF_Range": "0.4403–0.6776 kg CO2-eq kWh-1 (2022 CN Grids)",
         "Carbon_Intensity_g_CO2_m3": "2.2–10.2 (Nat. avg: 2.7–8.0)",
-        "Scope_and_Basis": "Scope 2; municipal corona-discharge ozonation energy range (Vince et al., 2008; Bonton et al., 2012)",
+        "Scope_and_Basis": "Scope 2; municipal corona-discharge ozonation under 2022 CN grids (Vince et al., 2008; Bonton et al., 2012; Zhang et al., 2024)",
     },
     {
-        "Emission_Component": "PACl Coagulant Embodied Carbon (Scope 3, Literature Est.)",
-        "Regime": "PACl & PACl+sPAC (5–10 mg L-1 PACl)",
-        "Pilot_Dose_or_SEC": "5.0–10.0 g m-3 commercial product",
-        "Literature_EF_Range": "0.50–1.10 kg CO2-eq kg-1 PACl",
-        "Carbon_Intensity_g_CO2_m3": "2.5–11.0",
-        "Scope_and_Basis": "Scope 3; cradle-to-gate coagulant manufacturing LCA range (Vince et al., 2008; Bonton et al., 2012)",
+        "Emission_Component": "PACl Coagulant Embodied Carbon (Scope 3, Commercial-Form Span)",
+        "Regime": "PACl & PACl+sPAC (5–10 mg L-1 nominal)",
+        "Pilot_Dose_or_SEC": "5.0–10.0 g m-3 (liquid 10% vs solid 30% Al2O3 span)",
+        "Literature_EF_Range": "0.40–1.80 kg CO2-eq kg-1 product (form-dependent)",
+        "Carbon_Intensity_g_CO2_m3": "2.0–18.0 (typical 10%-30% Al2O3 commercial span)",
+        "Scope_and_Basis": "Scope 3; Chinese & European DWTP LCA accounting for liquid vs solid PACl basis (Prezelus et al., 2021; Zhang et al., 2024)",
     },
     {
-        "Emission_Component": "sPAC Adsorbent Embodied Carbon (Scope 3, Literature Est.)",
+        "Emission_Component": "sPAC Adsorbent + Submicron Milling (Scope 3, Coal vs Bio-Based)",
         "Regime": "PACl+sPAC (5–10 mg L-1 sPAC)",
-        "Pilot_Dose_or_SEC": "5.0–10.0 g m-3 virgin pulverized AC",
-        "Literature_EF_Range": "5.0–11.0 kg CO2-eq kg-1 virgin AC",
-        "Carbon_Intensity_g_CO2_m3": "25.0–110.0",
-        "Scope_and_Basis": "Scope 3; cradle-to-gate thermal activation LCA range (Vince et al., 2008; Bonton et al., 2012; dominates total)",
+        "Pilot_Dose_or_SEC": "5.0–10.0 g m-3 AC + 0.5–1.5 kWh kg-1 milling",
+        "Literature_EF_Range": "5.3–12.0 kg CO2-eq kg-1 (activation + CN-grid milling)",
+        "Carbon_Intensity_g_CO2_m3": "26.5–120.0 (dominates total operational carbon)",
+        "Scope_and_Basis": "Scope 3; cradle-to-gate coal/bio AC activation plus wet/dry submicron milling (Vilen et al., 2022; Bonton et al., 2012)",
     },
 ]
 pd.DataFrame(s11_rows).to_csv(os.path.join(TBL_OUT, "Table_S11_Scope2_Scope3_OrderOfMagnitude.csv"), index=False, encoding="utf-8-sig")
@@ -634,4 +726,6 @@ for rgrp in REGIME_GROUPS:
     sd = dec_df[dec_df["rgrp"] == rgrp]
     print(f"  {rgrp:8s}: n={len(sd):2d} | ET Oracle Match={100*sd.match_oracle.mean():.1f}% (Keep={sd.kept_actual_pgml.sum()}/{len(sd)}) | Ridge Oracle Match={100*sd.match_oracle_ridge.mean():.1f}% (Keep={sd.kept_actual_ridge.sum()}/{len(sd)}) | Oracle Keep={sd.kept_actual_oracle.sum()}/{len(sd)}")
 print(f"  Overall Oracle Agreement: ET={100*dec_df['match_oracle'].mean():.1f}% ({dec_df['match_oracle'].sum()}/{len(dec_df)}) | Ridge={100*dec_df['match_oracle_ridge'].mean():.1f}% ({dec_df['match_oracle_ridge'].sum()}/{len(dec_df)})")
-print("Stage 3 (v5) COMPLETED cleanly.")
+print("\n=== R3 DEEP SENSITIVITIES (RE-OPT vs FROZEN, WATER-CAPPED, 0.6/0.4 AIR, OFF-BEP PUMP) ===")
+print(pd.DataFrame(s10b_rows).to_string(index=False))
+print("Stage 3 (v7) COMPLETED cleanly.")
