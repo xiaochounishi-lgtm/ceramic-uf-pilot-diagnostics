@@ -11,5 +11,5 @@ Per-Regime Task A2 CV & Cross-Conformal Coverage,O3 Early: SA-MRML-ET vs Direct-
 Per-Regime Task A2 CV & Cross-Conformal Coverage,O3 Late: SA-MRML-ET vs Direct-Log-ET,23,0.968,0.592,0.521,"Dir-Log MAE=1.507 | CP PICP95=100.0%, MedW=118%"
 Cross-Conformal UQ on 6-Run Chrono Holdout,SA-MRML-ET (+CP),52,0.881,2.801,1.968,"q95=0.788 | PICP95=100.0%, NMPIW=77.6%, MedW=179%"
 Cross-Conformal UQ on True Leave-Hardened-O3 OOD,SA-MRML-ET (+CP),23,0.956,0.702,0.603,"q95=0.555 | PICP95=100.0%, NMPIW=244.4%, MedW=116%"
-True OOD Leaf-Routing Mechanism Audit (n=23),"SA-MRML-ET (13f, random splits)",23,0.956,0.11,0.115,"Leaf training mix: Early-O3=90.8%, PACl+sPAC=6.7%, PACl=2.6% (RMSE/MAE cols=Pred/True mean z)"
-True OOD Leaf-Routing Mechanism Audit (n=23),"SA-MRML-RF (13f, greedy splits)",23,-0.616,0.277,0.115,"Leaf training mix: Early-O3=54.2%, PACl+sPAC=24.0%, PACl=21.9% (RMSE/MAE cols=Pred/True mean z)"
+True OOD Leaf-Routing Mechanism Audit (n=23),"SA-MRML-ET (13f, random splits)",23,0.956,0.702,0.603,"Pred/true mean z=0.110/0.115; leaf mix: Early-O3=90.8%, PACl+sPAC=6.7%, PACl=2.6%"
+True OOD Leaf-Routing Mechanism Audit (n=23),"SA-MRML-RF (13f, greedy splits)",23,-0.616,4.238,3.907,"Pred/true mean z=0.277/0.115; leaf mix: Early-O3=54.2%, PACl+sPAC=24.0%, PACl=21.9%"

@@ -875,7 +875,10 @@ for m_lbl, m_est in [
                 f_pac.append(np.mean(members == "PAC"))
     pr_l = rt25[ood_a_te] * np.exp(np.clip(m_est.predict(Xte_o), -1.0, 2.5))
     leaf_audit_rows.append({
-        "Model": m_lbl, "OOD_R2": round(r2_score(rt110_true[ood_a_te], pr_l), 3),
+        "Model": m_lbl,
+        "OOD_R2": round(r2_score(rt110_true[ood_a_te], pr_l), 3),
+        "OOD_RMSE": round(float(np.sqrt(mean_squared_error(rt110_true[ood_a_te], pr_l))), 3),
+        "OOD_MAE": round(float(mean_absolute_error(rt110_true[ood_a_te], pr_l)), 3),
         "Mean_Pred_z": round(float(np.mean(m_est.predict(Xte_o))), 3),
         "True_Mean_z": round(float(np.mean(df_a["z_110"].values[ood_a_te])), 3),
         "Leaf_Frac_EarlyO3_pct": round(100.0 * float(np.mean(f_o3)), 1),
@@ -1077,8 +1080,12 @@ for lr in leaf_audit_rows:
     s7b_rows.append({
         "Audit_Block": "True OOD Leaf-Routing Mechanism Audit (n=23)",
         "Subgroup_or_Model": lr["Model"], "N": 23, "R2": lr["OOD_R2"],
-        "RMSE": lr["Mean_Pred_z"], "MAE": lr["True_Mean_z"],
-        "Extra_Metric": f"Leaf training mix: Early-O3={lr['Leaf_Frac_EarlyO3_pct']:.1f}%, PACl+sPAC={lr['Leaf_Frac_PACl_sPAC_pct']:.1f}%, PACl={lr['Leaf_Frac_PACl_pct']:.1f}% (RMSE/MAE cols=Pred/True mean z)",
+        "RMSE": lr["OOD_RMSE"], "MAE": lr["OOD_MAE"],
+        "Extra_Metric": (
+            f"Pred/true mean z={lr['Mean_Pred_z']:.3f}/{lr['True_Mean_z']:.3f}; "
+            f"leaf mix: Early-O3={lr['Leaf_Frac_EarlyO3_pct']:.1f}%, "
+            f"PACl+sPAC={lr['Leaf_Frac_PACl_sPAC_pct']:.1f}%, PACl={lr['Leaf_Frac_PACl_pct']:.1f}%"
+        ),
     })
 
 pd.DataFrame(s7b_rows).to_csv(os.path.join(TBL_OUT, "Table_S7b_CV_Stratified_Clustered_and_PerRegime_Audit.csv"), index=False, encoding="utf-8-sig")
