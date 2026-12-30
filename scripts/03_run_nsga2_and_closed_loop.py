@@ -738,7 +738,9 @@ act_t4 = t4[t4["Strategy"] == "Actual Fixed Schedule"]
 sec_lo, sec_hi = act_t4["SEC_Proc_kWh_m3"].min(), act_t4["SEC_Proc_kWh_m3"].max()
 co2_nat_lo, co2_nat_hi = act_t4["CO2_Nat_g_m3"].min(), act_t4["CO2_Nat_g_m3"].max()
 pure_s10 = sens_df[~sens_df["Scenario"].str.contains("Aux|aux|0.12")]
-dnat_lo, dnat_hi = pure_s10["Delta_CO2_Nat_g_m3"].min(), pure_s10["Delta_CO2_Nat_g_m3"].max()
+pure_s10_45 = pure_s10[~pure_s10["Scenario"].str.contains("90 Wh")]
+dnat_lo, dnat_hi = pure_s10_45["Delta_CO2_Nat_g_m3"].min(), pure_s10_45["Delta_CO2_Nat_g_m3"].max()
+dnat_90 = float(pure_s10[pure_s10["Scenario"].str.contains("90 Wh")]["Delta_CO2_Nat_g_m3"].max())
 late_act_nat = float(t4[(t4.RegimeGroup == "O3_Late") & (t4.Strategy == "Actual Fixed Schedule")]["CO2_Nat_g_m3"].iloc[0])
 late_f60_nat = float(t4[(t4.RegimeGroup == "O3_Late") & (t4.Strategy == "Fixed 60-min Timer [Open-Loop]")]["CO2_Nat_g_m3"].iloc[0])
 late_f60_dnat = late_f60_nat - late_act_nat
@@ -762,7 +764,7 @@ s11_rows = [
         "Regime": "All 4 Regimes (2022 National Grid)",
         "Pilot_Dose_or_SEC": f"{sec_lo:.4f}–{sec_hi:.4f} kWh m-3 (V_bw=25 L, E_bw=20 Wh)",
         "Literature_EF_Range": "0.5366 kg CO2-eq kWh-1 (GD 0.4403, NCh 0.6776)",
-        "Carbon_Intensity_g_CO2_m3": f"{co2_nat_lo:.1f}–{co2_nat_hi:.1f} (SA-MRML-ET Delta: {dnat_lo:+.1f} to {dnat_hi:+.1f}; Fixed 60m Late-O3: {late_f60_dnat:+.1f})",
+        "Carbon_Intensity_g_CO2_m3": f"{co2_nat_lo:.1f}–{co2_nat_hi:.1f} (SA-MRML-ET 15–45 Wh: {dnat_lo:+.1f} to {dnat_hi:+.1f}; 90 Wh high-head: {dnat_90:+.1f}; Fixed 60m Late-O3: {late_f60_dnat:+.1f})",
         "Scope_and_Basis": "Scope 2; measured pilot PLC + Eq. (9) conserving sums (MEE and NBS, 2024)",
     },
     {
@@ -774,12 +776,12 @@ s11_rows = [
         "Scope_and_Basis": "Scope 2; municipal corona-discharge ozonation (Vince et al., 2008; Bonton et al., 2012; Zhang et al., 2024)",
     },
     {
-        "Emission_Component": "PACl Coagulant Embodied Carbon (Scope 3, Commercial Form Span)",
-        "Regime": "Flood PACl & PACl+sPAC (5–10 mg L-1)",
-        "Pilot_Dose_or_SEC": "5.0–10.0 g m-3 (liquid 10% vs solid 30% Al2O3)",
+        "Emission_Component": "PACl Coagulant Embodied Carbon (Scope 3, Pilot Inline Polishing Only)",
+        "Regime": "Flood PACl & PACl+sPAC (5–10 mg L-1 inline)",
+        "Pilot_Dose_or_SEC": "5.0–10.0 g m-3 incremental pilot dose (liquid 10% vs solid 30% Al2O3)",
         "Literature_EF_Range": "0.40–1.80 kg CO2-eq kg-1 product",
-        "Carbon_Intensity_g_CO2_m3": "2.0–18.0 (flood-season dosing)",
-        "Scope_and_Basis": "Scope 3; Chinese & European DWTP LCA (Prezelus et al., 2021; Zhang et al., 2024)",
+        "Carbon_Intensity_g_CO2_m3": "2.0–18.0 (incremental pilot dose; excludes upstream plant coagulant)",
+        "Scope_and_Basis": "Scope 3; pilot inline polishing only (upstream full-scale coagulant excluded); DWTP LCA (Prezelus et al., 2021; Zhang et al., 2024)",
     },
     {
         "Emission_Component": "sPAC Adsorbent + Submicron Milling (Scope 3, Bio vs Coal AC)",
@@ -813,8 +815,11 @@ pd.DataFrame(s11_rows).to_csv(os.path.join(TBL_OUT, "Table_S11_Scope2_Scope3_Ord
 # 5. NON-CIRCULAR OBSERVED STATE-SPACE DRIFT SUMMARY (Table S12 — ZERO CIRCULAR ROC/7.05x!)
 # ==============================================================================
 rbase_ref = float(bw_df["Rbase_ref_1e12"].iloc[0])
-visc_factor_typical = 1.198  # Foshan typical summer 30C vs autumn 22C (+19.8%, Table S4)
+def _mu_water(tc):
+    return 2.414e-5 * (10.0 ** (247.8 / ((tc + 273.15) - 140.0)))
+visc_factor_typical = _mu_water(22.0) / _mu_water(30.0)  # 1.197613 (+19.8% autumn mu -> -16.5% R_t adj., Table S4)
 non_hard_mask = ~((bw_df["proc"] == "O3") & (bw_df["stage"] == "Late"))
+n_non_hard = int(non_hard_mask.sum())
 q25_non_hard = float(np.percentile(100.0 * bw_df.loc[non_hard_mask, "Res_drop_frac"], 25))
 q25_all = float(np.percentile(100.0 * bw_df["Res_drop_frac"], 25))
 
@@ -830,16 +835,19 @@ for lbl, mask, is_aut in [
     rel_q25, rel_q75 = float(sub["rt1_init_rel"].quantile(0.25)), float(sub["rt1_init_rel"].quantile(0.75))
     rel_max = float(sub["rt1_init_rel"].max())
     rel_tcorr = rel_med / visc_factor_typical if is_aut else rel_med
+    signed_drirr = float((sub["rt2_init"] - sub["rt1_init"]).median())
+    abs_drirr = float(np.abs(sub["rt2_init"] - sub["rt1_init"]).median())
     drift_rows.append({
         "Observed_Regime": lbl,
         "N_Transitions": int(len(sub)),
         "Rel_Rt1_Med_IQR_25C": f"{rel_med:.2f}x ({rel_q25:.2f}-{rel_q75:.2f}x; max {rel_max:.2f}x)",
-        "Rel_Rt1_Med_ViscAdj": f"{rel_tcorr:.2f}x" + (" (-19.8% autumn adj.)" if is_aut else " (flood ref.)"),
+        "Rel_Rt1_Med_ViscAdj": f"{rel_tcorr:.2f}x" + (" (-16.5% R_t; +19.8% mu)" if is_aut else " (flood ref.)"),
         "Total_Strip_etaR_Med_pct": round(100.0 * float(sub["Res_drop_frac"].median()), 1),
         "Cake_Strip_etacyc_Med_pct": round(100.0 * float(sub["eta_cake"].median()), 1),
-        "Abs_Drift_dRirr_Med_1e12": round(float(np.abs(sub["rt2_init"] - sub["rt1_init"]).median()), 2),
+        "Signed_dRirr_Med_1e12": round(signed_drirr, 2),
+        "Abs_Drift_dRirr_Med_1e12": round(abs_drirr, 2),
         "Diagnostic_Note": (
-            f"Non-hardened Q25 eta_R = {q25_non_hard:.1f}% (n=126; full n=148 Q25 = {q25_all:.1f}%)"
+            f"Non-hardened Q25 eta_R = {q25_non_hard:.1f}% (n={n_non_hard}; full n={len(bw_df)} Q25 = {q25_all:.1f}%)"
             if not is_aut else (
                 "Normal pre-gap autumn baseline" if "Early" in lbl else
                 "Single episode post 87-h gap (no data between 6.8x and 7.3x); low eta_R driven by denominator dominance despite ~91% eta_cyc"

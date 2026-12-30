@@ -381,10 +381,10 @@ def plot_figure_2(plc, cyc, bw):
                 fontsize=5.35, color=PAL["PAC+sPAC"],
                 bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.86),
                 arrowprops=dict(arrowstyle="->", color=PAL["PAC+sPAC"], lw=0.8))
-    ax.annotate("Transient jumps\n(seg 198$\\rightarrow$200$\\rightarrow$202)", xy=(2.0, 11.6), xytext=(5.9, 17.5),
-                fontsize=5.05, color="#4B5563",
+    ax.annotate("Transient jumps\n(seg 198$\\rightarrow$200$\\rightarrow$202)", xy=(1.66, 11.64), xytext=(5.5, 17.8),
+                fontsize=5.05, color="#1F5A96",
                 bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.90),
-                arrowprops=dict(arrowstyle="->", color="#6B7280", lw=0.75))
+                arrowprops=dict(arrowstyle="->", color="#1F5A96", lw=0.80))
     format_clean_log(ax, axis="both", ticks=(2, 5, 10, 20, 30))
     ax.set_xlim(lims); ax.set_ylim(lims)
     ax.set_xlabel(r"Pre-Cycle Initial Resistance $R_{t1,\mathrm{init}}$ (10$^{12}$ m$^{-1}$)")

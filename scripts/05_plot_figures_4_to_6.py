@@ -267,7 +267,7 @@ def plot_figure_3():
             bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#D1D5DB", lw=0.7, alpha=0.93))
     ax.set_xlabel(r"Observed Post-BW $R_{t2,\mathrm{init}}$ (10$^{12}$ m$^{-1}$)")
     ax.set_ylabel(r"Predicted $R_{t2,\mathrm{init}}$ (10$^{12}$ m$^{-1}$)")
-    ax.legend(loc="lower right", fontsize=5.45)
+    ax.legend(loc="lower right", fontsize=5.35, frameon=True, facecolor="white", edgecolor="#E5E7EB", framealpha=0.94)
     ax.set_title("State Anchoring vs Zero-Drift (Paired Evaluation)", pad=8)
 
     save_fig(fig, "Figure_3")
@@ -376,14 +376,15 @@ def plot_figure_4():
     yo2 = np.arange(len(entries_o2))
     r2_o2 = [e[1] for e in entries_o2]
     rd_o2 = [e[2] for e in entries_o2]
-    ax.barh(yo2, r2_o2, height=0.66, color=[e[3] for e in entries_o2], edgecolor="#1F2937", lw=0.5, alpha=0.88)
-    ax.axvline(0, color="#111827", lw=0.85)
-    ax.axvline(get_o2("Const-Ratio")[0], color="#4C8CC8", ls="--", lw=0.95)
+    ax.barh(yo2, r2_o2, height=0.66, color=[e[3] for e in entries_o2], edgecolor="#1F2937", lw=0.5, alpha=0.88, zorder=2)
+    ax.axvline(0, color="#111827", lw=0.85, zorder=1)
+    ax.axvline(get_o2("Const-Ratio")[0], color="#4C8CC8", ls="--", lw=0.95, zorder=1)
     for yi, rv, rdv in zip(yo2, r2_o2, rd_o2):
         x_p = max(rv, 0) + 0.03
         ax.text(x_p, yi, rf"{rv:+.3f} ($R^2_{{\Delta}}$={rdv:+.2f})", va="center", ha="left",
                 fontsize=5.0, fontweight="bold" if rdv > 0.35 else "normal",
-                color="#0F5C49" if rdv > 0.35 else "#1F2937")
+                color="#0F5C49" if rdv > 0.35 else "#1F2937", zorder=5,
+                bbox=dict(boxstyle="round,pad=0.05", fc="white", ec="none", alpha=0.90))
     ax.set_yticks(yo2); ax.set_yticklabels([e[0] for e in entries_o2], fontsize=5.7)
     ax.set_xlim(-0.18, 1.38)
     ax.set_xlabel(r"OOD $R^2$ & Incremental $R^2(\Delta R)$ on High-Load PACl+sPAC (n=16)")
@@ -714,17 +715,17 @@ def plot_figure_6():
         ax.scatter(sub["rt1_init_rel"], 100.0 * sub["Res_drop_frac"], s=18, alpha=0.80,
                    marker=mk, color=clr, edgecolors="white", lw=0.35, label=lbl, zorder=4)
 
-    # Non-hardened Q25 = 47% (explicit n=126 label placed cleanly in open left space!)
+    # Non-hardened Q25 = 47% (explicit n=127 label placed cleanly in open left space!)
     ax.axhline(47.0, xmax=0.63, color="#0F5C49", ls=":", lw=1.0, zorder=3)
-    ax.text(0.95, 45.2, r"Non-hardened $Q_{25}$=47% (n=126)", ha="left", va="top", fontsize=4.75,
+    ax.text(0.95, 45.2, r"Non-hardened $Q_{25}$=47% (n=127)", ha="left", va="top", fontsize=4.75,
             fontweight="bold", color="#0F5C49", zorder=8,
             bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="#A7F3D0", lw=0.5, alpha=0.94))
 
-    # Seasonal viscosity compensation shift arrow (-19.8%: Early 2.33->1.95, Late 10.31->8.60)
+    # Seasonal viscosity compensation shift arrow (-16.5% R_t adj. from +19.8% autumn mu rise: 10.31->8.60)
     ax.annotate("", xy=(8.60, 31.0), xytext=(10.31, 31.0),
                 arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.38", color="#1F5A96", lw=1.4))
-    ax.text(9.45, 34.0, r"$-19.8\%$ autumn $\mu(T)$" + "\n(10.31$\\rightarrow$8.60$\\times$)", ha="center", va="bottom",
-            fontsize=4.8, fontweight="bold", color="#1F5A96",
+    ax.text(9.45, 34.0, r"$-16.5\%$ $R_t$ (+19.8% $\mu$)" + "\n(10.31$\\rightarrow$8.60$\\times$)", ha="center", va="bottom",
+            fontsize=4.75, fontweight="bold", color="#1F5A96",
             bbox=dict(boxstyle="round,pad=0.09", fc="white", ec="#BFDBFE", lw=0.5, alpha=0.92))
 
     ax.text(7.75, 76, "Late-O$_3$ Single Episode (n=21):\nMed. 10.31$\\times$ (8.60$\\times$ T-adj.)\n$\\eta_R$=18.8% despite $\\eta_{\\mathrm{cyc}}$=91.2%\n(denominator dominance;\nno universal ROC cutoff)",

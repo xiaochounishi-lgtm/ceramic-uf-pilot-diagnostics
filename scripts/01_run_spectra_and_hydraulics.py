@@ -846,24 +846,27 @@ def build_tables_1_and_2(df_plc, cyc_df, bw_df, eem_df, uv_df, qa_logs):
             "Engineering_Implication": "Confirms PACl superlinear compaction vs sublinear PACl+sPAC/O3; de-pulsing lifts flood-season NLS R2 substantially",
         })
     mu25 = mu_water_pa_s(25.0)
+    e_o3_raw = float(bw_df[(bw_df["proc"] == "O3") & (bw_df["stage"] == "Early")]["rt1_init_rel"].median())
+    l_o3_raw = float(bw_df[(bw_df["proc"] == "O3") & (bw_df["stage"] == "Late")]["rt1_init_rel"].median())
     for scen, t_fl, t_au in [
         ("Foshan Mild Seasonal Gap (28 C Flood vs 24 C Oct)", 28.0, 24.0),
         ("Foshan Typical Seasonal Gap (30 C Flood vs 22 C Oct)", 30.0, 22.0),
         ("Foshan Upper Seasonal Gap (31 C Flood vs 20 C Oct)", 31.0, 20.0),
     ]:
         mu_fl, mu_au = mu_water_pa_s(t_fl), mu_water_pa_s(t_au)
-        fl_bias = 100.0 * (mu_fl / mu25 - 1.0)   # apparent Rt/true Rt at 25C ref: true_Rt = apparent * (mu25/mu_T) -> apparent biased by mu_T/mu25 - 1
+        fl_bias = 100.0 * (mu_fl / mu25 - 1.0)
         au_bias = 100.0 * (mu_au / mu25 - 1.0)
-        rel_shift = 100.0 * (mu_au / mu_fl - 1.0)  # apparent cross-seasonal inflation of Autumn Rt / Summer Rbase,ref
-        e_o3_corr = 2.33 / (mu_au / mu_fl)
-        l_o3_corr = 10.31 / (mu_au / mu_fl)
+        rel_shift = 100.0 * (mu_au / mu_fl - 1.0)   # autumn viscosity increase vs flood (%)
+        rt_adj = 100.0 * (mu_fl / mu_au - 1.0)      # corresponding true resistance reduction (%)
+        e_o3_corr = e_o3_raw / (mu_au / mu_fl)
+        l_o3_corr = l_o3_raw / (mu_au / mu_fl)
         audit_h_rows.append({
             "Audit_Section": "Foshan Seasonal Viscosity Envelope",
             "Regime_or_Scenario": scen,
             "Metric_1": f"Flood viscosity = {mu_fl*1e3:.3f} mPa s ({fl_bias:+.1f}% vs 25 C)",
-            "Metric_2": f"Oct viscosity = {mu_au*1e3:.3f} mPa s ({au_bias:+.1f}% vs 25 C); ratio = {mu_au/mu_fl:.3f}x ({rel_shift:+.1f}%)",
-            "Metric_3": f"True Early O3 = {e_o3_corr:.2f}x (vs 2.33x app.); True Late O3 = {l_o3_corr:.2f}x (vs 10.31x app.)",
-            "Engineering_Implication": "Uncompensated autumn Rt/Rbase,ref is inflated +9.4% to +28.4%; online temperature-viscosity compensation is mandatory for cross-seasonal drift monitoring",
+            "Metric_2": f"Oct viscosity = {mu_au*1e3:.3f} mPa s ({au_bias:+.1f}% vs 25 C); ratio = {mu_au/mu_fl:.3f}x ({rel_shift:+.1f}% mu; {rt_adj:+.1f}% R_t adj.)",
+            "Metric_3": f"True Early O3 = {e_o3_corr:.2f}x (vs {e_o3_raw:.2f}x app.); True Late O3 = {l_o3_corr:.2f}x (vs {l_o3_raw:.2f}x app.)",
+            "Engineering_Implication": "Uncompensated autumn Rt/Rbase,ref is inflated +9.4% to +28.4% (-8.6% to -22.1% resistance adjustment); online temperature-viscosity compensation is mandatory for cross-seasonal drift monitoring",
         })
     pd.DataFrame(audit_h_rows).to_csv(os.path.join(TBL_OUT, "Table_S1c_NLS_DePulsing_and_Viscosity_Audit.csv"), index=False, encoding="utf-8-sig")
 
