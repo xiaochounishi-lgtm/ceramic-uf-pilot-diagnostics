@@ -1,21 +1,22 @@
 """
-04_plot_figures_1_to_3.py (v3 — P0/P1/P2 Option-1 Hardened)
-===========================================================
-Publication-grade (600 DPI PNG + Vector PDF & SVG) plotting script for Figures 1-3:
-  - Fig. 1a: Re-centered on P2 Option-1 architecture (Dual-Channel PLC Hydraulics ->
-    State-Anchored Multiplicative Residual ML -> Conservative Pure-Process 2D Phase Map
-    & Non-Circular ROC; auxiliary exploratory EEM explicitly secondary).
-  - Fig. 1c: Fixed arrow/text collision on the 25-min Early Forecast Window annotation.
-  - Fig. 2a: All 158 cycles >=110 min with OOF Run-CV PACl knee theta_Lp=0.61 and
-    transparent annotation of low-TMP 10 kPa sawtooth quantization.
-  - Fig. 2b: UNTRUNCATED FULL-CYCLE (all n=168: 52/54/62) native-scale NLS beta
-    alongside model-free k_v, all-cycle NLS R^2, and intra-cycle TMP amplification ratio.
-  - Fig. 2d: Non-circular relative threshold 7.05 x Rm_ref (equiv. 12.3e12 m^-1) with
-    annotated post-overload flush outlier & transient jump pair.
-  - Fig. 3: Explicitly framed as exploratory auxiliary backwash grabs (n=1 unfiltered,
-    arbitrary units); Panel g restricts FRI Region I/II comparison strictly to the 7
-    CLEAN_ZEROED_REF scans (excluding 2 paired-unzeroed PACl+sPAC scans); Panel h lists
-    O3 Late 30s+30s (B/C=3.35) transparently with zero label overlap.
+04_plot_figures_1_to_3.py (v5 — Canonical Figures 1, 2 & SI Figure S1)
+======================================================================
+Publication-grade (600 DPI PNG + Vector PDF & SVG) plotting script:
+  - Figure_1: Re-centered workflow (13 Pure Dose Features, Fold-Clipped Curvature,
+    Inner-CV Ridge / SA-MRML-ET, Pure-Process E_bw* in Wh & Wh m^-2, Posterior Bound
+    7.05 R_base,ref [Run-Cluster CI 2.70-7.10x]) + Dual-Channel PLC Resolution Gain.
+  - Figure_2:
+      (a) All 158 cycles >=110 min with VERIFIED periodic 3-4 min flood-season feed-pump
+          pressure-flow cycling (110-140 kPa) annotation (replacing erroneous 10 kPa claim).
+      (b) UNCENSORED full-cycle native NLS beta across ALL n=168 cycles (ZERO np.clip!;
+          full vertical range showing all 5 extreme fits down to 0.050 and up to 3.80).
+      (c) 1-min Sampled Reverse-TMP (kPa) vs resistance stripping (n=121/148).
+      (d) State-space continuity across 148 transitions with posterior hardened bound 7.05x.
+  - Figure_S1 (moved from main manuscript to SI!):
+      (a-f) Exploratory unfiltered single-grab (n=1) backwash 3D-EEM raw contours.
+      (g)   Exploratory IFE-corrected Peak B vs Peak C selectivity (n=7 UV-paired grabs)
+            with flush-volume bubble legend. Mixed corrected/uncorrected FRI bar chart
+            omitted intentionally for analytical consistency.
 """
 
 import os
@@ -102,19 +103,18 @@ def format_clean_log(ax, axis="both", ticks=(2, 5, 10, 20, 30)):
 
 
 # ==============================================================================
-# FIGURE 1: SYSTEM ARCHITECTURE & DUAL-CHANNEL SIGNAL RESOLUTION GAIN
+# FIGURE 1: SYSTEM ARCHITECTURE & DUAL-CHANNEL PLC RESPONSIVENESS BOUNDARIES
 # ==============================================================================
 def plot_figure_1(plc, cyc):
     fig = plt.figure(figsize=(8.2, 6.0))
     gs = GridSpec(2, 2, height_ratios=[1.18, 1.0], width_ratios=[1.0, 1.18], hspace=0.46, wspace=0.38)
 
-    # --- Panel a: P2 Option-1 Re-centered Architecture Schematic ---
     ax_a = fig.add_subplot(gs[0, :])
     ax_a.set_xlim(0, 100); ax_a.set_ylim(0, 42)
     ax_a.axis("off")
     ax_a.text(-0.01, 1.02, "a", transform=ax_a.transAxes, fontsize=10.5, fontweight="bold", va="bottom")
-    ax_a.text(2.5, 40.3, "Dual-Channel PLC Hydraulics, State-Anchored Residual ML & Pure-Process Water-Energy-Carbon Architecture",
-              fontsize=8.2, fontweight="bold", color="#1A2433", va="center")
+    ax_a.text(2.5, 40.3, "Low-Resolution PLC Diagnostics, State-Anchored ML Boundaries & Pure-Process Water-Energy-Carbon Framework",
+              fontsize=8.0, fontweight="bold", color="#1A2433", va="center")
 
     def box(x, y, w, h, title, body, fc, ec):
         ax_a.add_patch(patches.FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.3,rounding_size=1.2",
@@ -123,31 +123,33 @@ def plot_figure_1(plc, cyc):
         ax_a.add_patch(patches.FancyBboxPatch((x, y + h - hdr_h), w, hdr_h, boxstyle="round,pad=0.3,rounding_size=1.1",
                                               facecolor=ec, edgecolor=ec, linewidth=0.9))
         ax_a.text(x + w / 2, y + h - hdr_h / 2, title, ha="center", va="center",
-                  fontsize=7.1, fontweight="bold", color="white")
+                  fontsize=7.0, fontweight="bold", color="white")
         ax_a.text(x + w / 2, y + (h - hdr_h) / 2, body, ha="center", va="center",
-                  fontsize=5.95, color="#1F2937", linespacing=1.38)
+                  fontsize=5.85, color="#1F2937", linespacing=1.36)
 
     def arrow(x1, y1, x2, y2, color="#374151"):
         ax_a.annotate("", xy=(x2, y2), xytext=(x1, y1),
                       arrowprops=dict(arrowstyle="-|>,head_width=0.30,head_length=0.52", color=color, lw=1.25))
 
-    ph_ebw_wh = 36.7
+    ph_ebw_wh, ph_ebw_m2 = 36.7, 3.22
     ph_npz = os.path.join(DATA_DIR, "phase_diagram_ebw_etap.npz")
     if os.path.exists(ph_npz):
-        ph_ebw_wh = float(np.load(ph_npz)["ebw_crit_pgml_060"]) * 1000.0
+        pdat = np.load(ph_npz)
+        ph_ebw_wh = float(pdat["ebw_crit_pgml_060"]) * 1000.0
+        ph_ebw_m2 = float(pdat["ebw_crit_pgml_060_m2"])
 
     y0, bh = 11.5, 25.0
     box(1.0,  y0, 22.0, bh, "1. SiC Ceramic UF Pilot",
-        "Shakou WTP (11.4 m$^2$, 60 nm)\n18.05 Equiv. Days (25 Dates)\n• PACl & PACl+sPAC (Flood)\n• O$_3$ Early & Late (Autumn)\n25,998 1-min PLC rows\n168 cycles | 148 BW events",
+        "Shakou WTP (11.4 m$^2$, 60 nm)\nVariable-Flux Centrifugal Feed\n• PACl & PACl+sPAC (Flood)\n• O$_3$ Early & Late (Autumn)\n25,998 1-min PLC rows\n168 cycles | 148 BW events",
         "#F0F5FA", "#1F5A96")
     box(26.3, y0, 22.2, bh, "2. Dual-Channel Hydraulics",
-        "Coarse TMP (10 kPa) + Q:\n  $L_p(t)$ up to 2.2$\\times$ resolution\n  Full-cycle NLS $\\beta$ & $k_v$\n  Relative $R_t/R_{\\mathrm{base,ref}}$\nAux. EEM/UV Grabs (n=1):\n  Exploratory backwash context",
+        "Coarse TMP (10 kPa) + Q:\n  $L_p(t)$ up to 2.2$\\times$ step rate\n  Uncensored NLS $\\beta$ & $k_v$\n  Relative $R_t/R_{\\mathrm{base,ref}}$\nAux. EEM/UV (Fig. S1, n=1):\n  Qualitative SI context only",
         "#EDF7F4", "#1A8F73")
     box(51.8, y0, 22.0, bh, "3. State-Anchored ML",
-        "15 Pure Features (Non-Redundant)\n6-Fold Run CV + Chrono + OOD\n• $R_{t,110}$: ET $R^2$=0.863 (CP 94%)\n  OOD: Ridge 0.888 / ET 0.554\n• Pre-BW: Zero-Drift boundary\n• Primary ET OOF TreeSHAP",
+        "13 Pure Dose Features (Fold-Clip)\n6-Fold Run CV + Chrono + OOD\n• $R_{t,110}$: ET $R^2$=0.870 (CP 96%)\n  OOD: ET 0.956 / Ridge 0.898\n• Pre-BW OOD: Zero-Drift 0.910\n• Clean 13-Feat TreeSHAP",
         "#F6F0F8", "#7A287B")
     box(77.0, y0, 22.0, bh, "4. Conserving Trade-Offs",
-        f"Mass/Time-Conserving Replay:\n  OOF Run-CV NSGA-II + Keep\n• 2D ($E_{{\\mathrm{{bw}}}}, \\eta_p$) Phase Map:\n  PACl $E_{{\\mathrm{{bw}}}}^*$={ph_ebw_wh:.1f} Wh\n• Aux. +0.12 kW dilution bias\n• ROC $\\geq$7.05 $R_{{\\mathrm{{base,ref}}}}$ $\\rightarrow$ CIP",
+        f"Simple Rules Match ML (OOF)\n• 2D ($E_{{\\mathrm{{bw}}}}, \\eta_p$) Phase Map:\n  PACl {ph_ebw_wh:.1f} Wh ({ph_ebw_m2:.2f} Wh m$^{{-2}}$)\n• Scope 2/3 & +0.12 kW bias\n• Posterior Hardened Bound:\n  7.05$\\times$ [CI 2.70–7.10$\\times$]",
         "#FDF3EC", "#D55E00")
 
     arrow(23.4, y0 + bh * 0.45, 25.9, y0 + bh * 0.45)
@@ -157,8 +159,8 @@ def plot_figure_1(plc, cyc):
     ax_a.plot([88.0, 88.0, 12.0], [11.0, 7.6, 7.6], color="#1A8F73", lw=1.2, ls="--")
     ax_a.annotate("", xy=(12.0, 11.1), xytext=(12.0, 7.5),
                   arrowprops=dict(arrowstyle="-|>,head_width=0.30,head_length=0.52", color="#1A8F73", lw=1.2))
-    ax_a.text(50.0, 2.5, "Offline Replay Framework: 25-min Telemetry $\\rightarrow$ Multi-Horizon Timing (60/90/110/Keep) or Stripping-Anchored Zone III CIP Trigger",
-              ha="center", va="center", fontsize=6.5, fontweight="bold", color="#1A5F4D",
+    ax_a.text(50.0, 2.5, "Offline Evaluation: 25-min PLC Telemetry $\\rightarrow$ Simple Hydraulic Rules / Multi-Horizon Timing (60/90/110/Keep) vs. Escalation Audit",
+              ha="center", va="center", fontsize=6.35, fontweight="bold", color="#1A5F4D",
               bbox=dict(boxstyle="round,pad=0.38", facecolor="#E6F4F0", edgecolor="#1A8F73", lw=0.75))
 
     # --- Panel b: Signal Resolution Advantage ---
@@ -183,9 +185,9 @@ def plot_figure_1(plc, cyc):
     ax_b.set_ylabel("Active 1-min Non-Zero Step Rate (%)")
     ax_b.set_ylim(0, 118)
     ax_b.legend(loc="upper right", fontsize=6.3)
-    ax_b.set_title("Dual-Channel Resolution Gain Over Coarse TMP", pad=8)
+    ax_b.set_title("Dual-Channel Responsiveness Over Coarse TMP", pad=8)
 
-    # --- Panel c: Real 1-cycle zoom (FIXED arrow/text collision cleanly!) ---
+    # --- Panel c: Real 1-cycle zoom ---
     ax_c = fig.add_subplot(gs[1, 1])
     add_panel_label(ax_c, "c", x=-0.16, y=1.08)
     o3_cands = cyc[(cyc.proc == "O3") & (cyc.dur_min >= 165) & (cyc.rt_init < 8.0)]
@@ -209,23 +211,22 @@ def plot_figure_1(plc, cyc):
     ax_c.set_title(r"Cycle Zoom (O$_3$, 180 min): Step TMP vs Reconstructed $L_p$", pad=8)
     ax_c.legend([l1, l2], [l1.get_label(), l2.get_label()], loc="upper right", fontsize=6.2)
     ax_c.axvspan(0, 25, color="#D9EFE9", alpha=0.55, zorder=0)
-    # Place text cleanly below upper-right legend with generous clearance (ZERO collision!)
     ax_c.annotate("25-min Early\nForecast Window", xy=(25.5, 178), xytext=(39, 178),
                   ha="left", va="center", fontsize=6.1, color="#0F5C49", fontweight="bold",
                   bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.86),
                   arrowprops=dict(arrowstyle="-|>", color="#0F5C49", lw=0.95, shrinkA=2, shrinkB=2))
 
-    save_fig(fig, "Figure_1_Pilot_Framework_and_Resolution_Gain")
+    save_fig(fig, "Figure_1")
 
 
 # ==============================================================================
-# FIGURE 2: HYDRAULIC DECAY, UNTRUNCATED FULL-CYCLE NLS BETA & 148 BACKWASHES
+# FIGURE 2: HYDRAULIC DECAY (TRUE 3-4 MIN PULSES), UNCENSORED NLS BETA & 148 BWs
 # ==============================================================================
 def plot_figure_2(plc, cyc, bw):
-    fig, axes = plt.subplots(2, 2, figsize=(8.0, 6.4))
+    fig, axes = plt.subplots(2, 2, figsize=(8.0, 6.5))
     plt.subplots_adjust(hspace=0.46, wspace=0.36)
 
-    # --- Panel a: ALL 158 long cycles (>=110 min) ---
+    # --- Panel a: ALL 158 long cycles (>=110 min) with VERIFIED 3-4 min feed-pump cycling ---
     ax = axes[0, 0]
     add_panel_label(ax, "a", x=-0.16, y=1.08)
     grid_t = np.arange(2, 110, 2)
@@ -245,58 +246,61 @@ def plot_figure_2(plc, cyc, bw):
         ax.fill_between(grid_t, q25, q75, color=PAL[p], alpha=0.16, linewidth=0)
     ax.axhline(0.61, color="#6B7280", ls="--", lw=0.9)
     ax.text(108, 0.59, r"PACl OOF Knee $\theta_{L_p}=0.61$", ha="right", va="top", fontsize=6.1, color="#4B5563")
-    ax.annotate("10 kPa step at low TMP\n(70 kPa $\\Rightarrow$ 14% step)", xy=(16, 0.72), xytext=(28, 0.21),
-                fontsize=5.7, color="#374151",
-                bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#D1D5DB", lw=0.5, alpha=0.9),
+    ax.annotate("Periodic 3–4 min flood-season\nfeed-pump cycling (110–140 kPa)", xy=(18, 0.78), xytext=(22, 0.19),
+                fontsize=5.55, color="#1F2937",
+                bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#D1D5DB", lw=0.5, alpha=0.92),
                 arrowprops=dict(arrowstyle="->", color="#4B5563", lw=0.8))
     ax.set_xlabel("Filtration Time within Cycle (min)")
     ax.set_ylabel(r"Normalized $L_p(t)/L_{p,0}$ ($L_{p,0}$: 2–6 min med.)")
-    ax.set_xlim(0, 110); ax.set_ylim(0.12, 1.35)
-    ax.legend(loc="upper right", fontsize=6.2)
+    ax.set_xlim(0, 110); ax.set_ylim(0.12, 1.38)
+    ax.legend(loc="upper right", fontsize=6.1)
     ax.set_title(r"Intra-Cycle Decay (All 158 Cycles $\geq$110 min)", pad=8)
 
-    # --- Panel b: UNTRUNCATED FULL-CYCLE NATIVE NLS BETA (ALL n=168, ZERO R^2 CUT!) ---
+    # --- Panel b: UNCENSORED FULL-CYCLE NATIVE NLS BETA (ALL n=168, ZERO CLIPPING!) ---
     ax = axes[0, 1]
     add_panel_label(ax, "b", x=-0.16, y=1.08)
     rng = np.random.default_rng(42)
     data_b, kv_meds, r2_meds, tmp_rats = [], [], [], []
     for p in PROC_ORDER:
         sub_all = cyc[cyc.proc == p]
-        data_b.append(np.clip(sub_all["nls_beta"].dropna().values, 0.08, 2.25))
+        data_b.append(sub_all["nls_beta"].dropna().values)  # ZERO CLIPPING!
         kv_meds.append(sub_all["kv_fouling_rate"].median())
         r2_meds.append(sub_all["nls_r2"].median())
         tmp_rats.append(sub_all["tmp_ratio"].median())
 
-    parts = ax.violinplot(data_b, positions=[0, 1, 2], showmeans=False, showmedians=False, widths=0.54)
-    for i, pc in enumerate(parts["bodies"]):
-        pc.set_facecolor(PAL[PROC_ORDER[i]]); pc.set_alpha(0.28); pc.set_edgecolor(PAL[PROC_ORDER[i]]); pc.set_lw(0.9)
-    for k in ["cbars", "cmins", "cmaxes"]:
-        parts[k].set_visible(False)
+    # Boxplot (IQR + 5-95% whiskers) + ALL uncensored points (transparently showing min=0.050 to max=3.80!)
+    bp = ax.boxplot(data_b, positions=[0, 1, 2], widths=0.38, whis=(5, 95),
+                    showfliers=False, patch_artist=True,
+                    medianprops=dict(color="#111827", lw=2.0),
+                    whiskerprops=dict(color="#4B5563", lw=0.9),
+                    capprops=dict(color="#4B5563", lw=0.9))
+    for i, patch in enumerate(bp["boxes"]):
+        patch.set_facecolor(PAL[PROC_ORDER[i]]); patch.set_alpha(0.28); patch.set_edgecolor(PAL[PROC_ORDER[i]]); patch.set_linewidth(1.0)
     for i, vals in enumerate(data_b):
         jit = rng.normal(0, 0.055, size=len(vals))
-        ax.scatter(np.full(len(vals), i) + jit, vals, s=11, color=PAL[PROC_ORDER[i]], alpha=0.55, edgecolors="none")
+        ax.scatter(np.full(len(vals), i) + jit, vals, s=11, color=PAL[PROC_ORDER[i]], alpha=0.58, edgecolors="none", zorder=4)
         med = np.median(vals)
-        ax.plot([i - 0.18, i + 0.18], [med, med], color="#111827", lw=2.0, zorder=5)
-        ax.text(i, med + 0.11, rf"$\beta$={med:.3f} (n={len(vals)})", ha="center", va="bottom",
-                fontsize=6.0, fontweight="bold", color="#111827",
-                bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.86))
-        ax.text(i, 0.05, f"$k_v$={kv_meds[i]:.3f}\n$R^2$={r2_meds[i]:.2f} | {tmp_rats[i]:.1f}$\\times$TMP",
-                ha="center", va="bottom", fontsize=5.55, color="#374151",
+        q75 = np.percentile(vals, 75)
+        y_lbl = max(q75 + 0.22, med + 0.42) if i < 2 else 1.52
+        ax.text(i, y_lbl, rf"$\beta$={med:.3f}" + f"\n(n={len(vals)})", ha="center", va="bottom",
+                fontsize=5.85, fontweight="bold", color="#111827",
+                bbox=dict(boxstyle="round,pad=0.13", fc="white", ec="none", alpha=0.88))
+        ax.text(i, -0.52, f"$k_v$={kv_meds[i]:.3f}\n$R^2$={r2_meds[i]:.2f} | {tmp_rats[i]:.1f}$\\times$TMP",
+                ha="center", va="bottom", fontsize=5.35, color="#374151",
                 bbox=dict(boxstyle="round,pad=0.12", fc="#F9FAFB", ec="#E5E7EB", lw=0.5))
 
     ax.axhline(1.0, color="#374151", ls="--", lw=0.95)
-    ax.text(2.49, 1.04, r"Linear ($\beta$=1.0)", ha="right", va="bottom", fontsize=5.8, color="#374151",
-            bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.85))
-    ax.text(-0.47, 2.34, r"Superlinear / TMP-Rising ($\beta \geq 1$)", ha="left", va="top", fontsize=5.8, color="#1F5A96", style="italic")
-    ax.text(2.47, 2.34, r"$k_v$: $10^{12}$ m$^{-1}$ (L m$^{-2}$)$^{-1}$", ha="right", va="top", fontsize=5.35, color="#374151",
+    ax.text(2.49, 1.06, r"Linear ($\beta$=1.0)", ha="right", va="bottom", fontsize=5.7, color="#374151",
+            bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.86))
+    ax.text(-0.46, 3.92, r"Uncensored (min 0.05, max 3.80)", ha="left", va="top", fontsize=5.55, color="#1F5A96", style="italic")
+    ax.text(2.47, 3.92, r"$k_v$: $10^{12}$ m$^{-1}$ (L m$^{-2}$)$^{-1}$", ha="right", va="top", fontsize=5.3, color="#374151",
             bbox=dict(boxstyle="round,pad=0.10", fc="#F9FAFB", ec="#E5E7EB", lw=0.45))
-    ax.text(2.47, 1.72, "Sublinear\nDeceleration\n(All Cycles)", ha="right", va="top", fontsize=5.8, color=PAL["O3"], style="italic")
     ax.set_xticks([0, 1, 2]); ax.set_xticklabels(PROC_SHORT)
-    ax.set_ylabel(r"Full-Cycle Native NLS Exponent $\beta$ (All n=168)")
-    ax.set_ylim(-0.02, 2.40); ax.set_xlim(-0.52, 2.54)
-    ax.set_title(r"Untruncated NLS $\Delta R_t = \alpha v^\beta$ & Model-Free $k_v$", pad=8)
+    ax.set_ylabel(r"Full-Cycle Native NLS $\beta$ (All n=168, Unclipped)")
+    ax.set_ylim(-0.62, 4.05); ax.set_xlim(-0.52, 2.54)
+    ax.set_title(r"Uncensored NLS $\Delta R_t = \alpha v^\beta$ & Model-Free $k_v$", pad=8)
 
-    # --- Panel c: Non-zero Reverse-TMP Peak vs Stripping (n=121 detected pulses) ---
+    # --- Panel c: Non-zero Reverse-TMP vs Stripping (n=121 detected pulses) ---
     ax = axes[1, 0]
     add_panel_label(ax, "c", x=-0.16, y=1.08)
     bw_nz = bw[bw["bw_neg_tmp_peak_kPa"] > 0].copy()
@@ -305,11 +309,11 @@ def plot_figure_2(plc, cyc, bw):
         ax.scatter(sub["bw_neg_tmp_peak_kPa"], 100.0 * sub["Res_drop_frac"],
                    s=21, alpha=0.75, color=PAL[p], edgecolors="white", lw=0.4, label=f"{PROC_LABELS[p]} (n={len(sub)})")
     ax.annotate("Late-Autumn O$_3$\nHardened (14–21%)", xy=(175, 19), xytext=(228, 7),
-                fontsize=6.2, color=PAL["O3"], fontweight="bold",
+                fontsize=6.1, color=PAL["O3"], fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.88),
                 arrowprops=dict(arrowstyle="->", color=PAL["O3"], lw=0.95))
     ax.annotate("High Reverse-TMP\nRelease (365–440 kPa)", xy=(380, 81), xytext=(298, 92),
-                fontsize=6.1, color=PAL["PAC+sPAC"], fontweight="bold",
+                fontsize=6.0, color=PAL["PAC+sPAC"], fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="none", alpha=0.88),
                 arrowprops=dict(arrowstyle="->", color=PAL["PAC+sPAC"], lw=0.95))
     ax.text(0.025, 0.965, f"n={len(bw_nz)}/148 detected\n(27 missed 0-kPa excl.)",
@@ -321,7 +325,7 @@ def plot_figure_2(plc, cyc, bw):
     ax.legend(loc="lower right", fontsize=6.0, bbox_to_anchor=(1.0, 0.16))
     ax.set_title("1-min Sampled Reverse-TMP vs Resistance Release", pad=8)
 
-    # --- Panel d: State-space continuity across all 148 backwashes (Stripping-Anchored ROC 7.05x Rbase,ref) ---
+    # --- Panel d: State-space continuity across all 148 backwashes ---
     ax = axes[1, 1]
     add_panel_label(ax, "d", x=-0.16, y=1.08)
     for p, stg, lbl, clr, mk in [
@@ -338,9 +342,8 @@ def plot_figure_2(plc, cyc, bw):
     ax.fill_between(lims, [l * 0.8 for l in lims], [l * 1.2 for l in lims], color="#9CA3AF", alpha=0.14, label=r"$\pm$20% drift band")
     rect = patches.Rectangle((12.3, 12.3), 23.0, 23.0, linewidth=1.0, edgecolor=PAL["O3"], facecolor=PAL["O3"], alpha=0.08, ls=":")
     ax.add_patch(rect)
-    ax.text(22.0, 11.4, r"$\geq$7.05$R_{\mathrm{base,ref}}$ (12.3)", ha="center", va="top", fontsize=6.0, color=PAL["O3"], fontweight="bold",
+    ax.text(22.0, 11.4, r"Posterior $\geq$7.05$R_{\mathrm{base,ref}}$", ha="center", va="top", fontsize=5.8, color=PAL["O3"], fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.88))
-    # Annotate key single-step jumps transparently
     ax.annotate("Post-overload\nflush (seg 301)", xy=(33.6, 8.8), xytext=(15.5, 4.9),
                 fontsize=5.5, color=PAL["PAC+sPAC"],
                 bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85),
@@ -353,16 +356,16 @@ def plot_figure_2(plc, cyc, bw):
     ax.set_xlim(lims); ax.set_ylim(lims)
     ax.set_xlabel(r"Pre-Cycle Initial Resistance $R_{t1,\mathrm{init}}$ (10$^{12}$ m$^{-1}$)")
     ax.set_ylabel(r"Post-BW Initial Resistance $R_{t2,\mathrm{init}}$ (10$^{12}$ m$^{-1}$)")
-    ax.legend(loc="upper left", fontsize=5.6, ncol=1)
+    ax.legend(loc="upper left", fontsize=5.55, ncol=1)
     ax.set_title("State-Space Continuity Across 148 Backwashes", pad=8)
 
-    save_fig(fig, "Figure_2_Hydraulics_Hermia_and_Backwash_Dynamics")
+    save_fig(fig, "Figure_2")
 
 
 # ==============================================================================
-# FIGURE 3: AUXILIARY EXPLORATORY 3D-EEM OBSERVATIONS (P2 OPTION 1 DE-ESCALATED)
+# SUPPLEMENTARY FIGURE S1: AUXILIARY EXPLORATORY 3D-EEM (MOVED TO SI; NO MIXED 3g!)
 # ==============================================================================
-def plot_figure_3(eem_df):
+def plot_figure_s1(eem_df):
     npz = np.load(os.path.join(DATA_DIR, "eem_bw_contours.npz"))
     ex, em = npz["ex"], npz["em"]
     ex_mask = (ex >= 220) & (ex <= 420)
@@ -370,8 +373,8 @@ def plot_figure_3(eem_df):
     ex_s, em_s = ex[ex_mask], em[em_mask]
 
     fig = plt.figure(figsize=(8.0, 7.6))
-    gs_top = GridSpec(2, 3, top=0.95, bottom=0.42, left=0.08, right=0.89, hspace=0.22, wspace=0.18)
-    gs_bot = GridSpec(1, 2, top=0.31, bottom=0.09, left=0.08, right=0.95, width_ratios=[1.05, 1.05], wspace=0.34)
+    gs_top = GridSpec(2, 3, top=0.95, bottom=0.44, left=0.08, right=0.89, hspace=0.22, wspace=0.18)
+    gs_bot = GridSpec(1, 1, top=0.33, bottom=0.10, left=0.16, right=0.88)
 
     specs = [
         ("PAC_15+15_raw",      "a  PACl (15s+15s, High Abs)",          0, 0),
@@ -410,105 +413,68 @@ def plot_figure_3(eem_df):
             ax.set_yticklabels([])
         ax.set_xlim(220, 420); ax.set_ylim(260, 540)
 
-    cbar_ax = fig.add_axes([0.91, 0.42, 0.016, 0.53])
+    cbar_ax = fig.add_axes([0.91, 0.44, 0.016, 0.51])
     cb = fig.colorbar(cf, cax=cbar_ax)
     cb.set_label("Blank-Subtracted Fluorescence (a.u., raw no-IFE)", fontsize=7.2)
     cb.ax.tick_params(labelsize=6.6)
 
-    # --- Panel g: Strictly CLEAN_ZEROED_REF Grabs ONLY (n=7; excludes 2 paired-unzeroed PACl+sPAC R1/R2!) ---
+    # --- Panel g ONLY (IFE-Corrected Peak B vs C; mixed corrected/uncorrected FRI omitted!) ---
     ax_g = fig.add_subplot(gs_bot[0, 0])
-    add_panel_label(ax_g, "g", x=-0.14, y=1.08)
-    bw_eem = eem_df[(eem_df.sample_type == "Backwash_Waste") & (eem_df.Blank_Mode == "CLEAN_ZEROED_REF")].copy()
-    order_keys = [
-        ("PAC", "15+15"), ("PAC", "15+30"), ("PAC", "30+30"),
-        ("PAC+sPAC", "30+30"),
-        ("O3", "15+15"), ("O3", "15+30"), ("O3", "30+30"),
-    ]
-    odf = pd.DataFrame([bw_eem[(bw_eem.proc == pr) & (bw_eem.bw_tag == bt)].iloc[0] for pr, bt in order_keys]).reset_index(drop=True)
-    x_pos = np.array([0.0, 1.0, 2.0, 3.3, 4.6, 5.6, 6.6])
-    fri_cols = [
-        ("R1_Tyr_pct", "I: Tyrosine",    "#E69F00"),
-        ("R2_Trp_pct", "II: Tryptophan", "#F0E442"),
-        ("R4_SMP_pct", "IV: SMP",        "#D55E00"),
-        ("R3_Ful_pct", "III: Fulvic",    "#56B4E9"),
-        ("R5_Hum_pct", "V: Humic",       "#1F5A96"),
-    ]
-    bot = np.zeros(len(odf))
-    for col, lbl, clr in fri_cols:
-        vals = odf[col].values
-        ax_g.bar(x_pos, vals, bottom=bot, width=0.68, color=clr, edgecolor="white", lw=0.45, label=lbl)
-        bot += vals
-    x_lbls = ["15+15", "15+30", "30+30*", "30+30*", "15+15", "15+30", "30+30"]
-    ax_g.set_xticks(x_pos)
-    ax_g.set_xticklabels(x_lbls, fontsize=6.2, rotation=28, ha="right")
-    ax_g.set_ylabel("FRI Composition Share (%)")
-    ax_g.set_ylim(0, 118)
-    ax_g.text(1.0, 105, "PACl", ha="center", fontsize=6.8, fontweight="bold", color=PAL["PAC"])
-    ax_g.text(3.3, 105, "P+sPAC", ha="center", fontsize=6.4, fontweight="bold", color=PAL["PAC+sPAC"])
-    ax_g.text(5.6, 105, r"O$_3$ Late", ha="center", fontsize=6.8, fontweight="bold", color=PAL["O3"])
-    ax_g.text(3.3, 114, "(5 IFE-corr. + 2 *no-UV IFE; 2 paired excl.)", ha="center", fontsize=5.25, color="#4B5563", style="italic")
-    ax_g.legend(loc="upper center", bbox_to_anchor=(0.50, -0.26), ncol=3, fontsize=5.8, handlelength=1.1, columnspacing=0.8)
-    ax_g.set_title("Auxiliary Zeroed-Blank FRI (n=7; 5 IFE / 2 *no-UV)", pad=8, fontsize=7.4)
-
-    # --- Panel h: Exploratory IFE-Corrected Peak B vs Peak C (n=7 UV-paired grabs) ---
-    ax_h = fig.add_subplot(gs_bot[0, 1])
-    add_panel_label(ax_h, "h", x=-0.16, y=1.08)
+    add_panel_label(ax_g, "g", x=-0.12, y=1.08)
     bw_all = eem_df[(eem_df.sample_type == "Backwash_Waste") & (eem_df.PkB_IFE.notna())].copy()
     x_line = np.linspace(0, 10.5, 100)
-    for slope, lbl, lx, ly in [(1.0, "B/C = 1", 9.6, 9.8), (4.0, "B/C = 4", 5.5, 22.8), (8.0, "B/C = 8", 4.15, 34.4)]:
-        ax_h.plot(x_line, slope * x_line, color="#9CA3AF", ls=":", lw=0.8, zorder=1)
-        ax_h.text(lx, ly, lbl, fontsize=5.6, color="#6B7280", ha="center", va="bottom",
-                  bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none", alpha=0.80))
+    for slope, lbl, lx, ly in [(1.0, "B/C = 1", 6.8, 7.4), (4.0, "B/C = 4", 6.2, 25.5), (8.0, "B/C = 8", 4.2, 34.4)]:
+        ax_g.plot(x_line, slope * x_line, color="#9CA3AF", ls=":", lw=0.85, zorder=1)
+        ax_g.text(lx, ly, lbl, fontsize=5.9, color="#6B7280", ha="center", va="bottom",
+                  bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none", alpha=0.82))
 
-    vol_size = {"15+15": 48, "15+30": 82, "30+30": 82, "30+60": 130}
+    vol_size = {"15+15": 52, "15+30": 88, "30+30": 88, "30+60": 140}
     label_offsets = {
-        ("PAC", "15+15"):      (-0.15, 4.0,  "15+15 (B/C=3.8)", False),
-        ("PAC", "15+30"):      (0.55, -1.6,  "15+30\n(B/C=4.3)", False),
-        ("PAC+sPAC", "15+30"): (0.45, 4.2,   "15+30\n(B/C=0.8)", True),
-        ("PAC+sPAC", "30+60"): (0.55, -0.2,  "30+60\n(B/C=0.8)", False),
-        ("O3", "15+15"):       (-2.95, 5.2,  "15+15\n(B/C=7.9)", True),
-        ("O3", "15+30"):       (0.52, 1.4,   "15+30\n(B/C=7.9)", False),
-        ("O3", "30+30"):       (0.52, 0.4,   "30+30 (B/C=3.4)", False),
+        ("PAC", "15+15"):      (0.35, 3.2,  "PACl 15+15 (B/C=3.8)", False),
+        ("PAC", "15+30"):      (0.45, -1.8, "PACl 15+30 (B/C=4.3)", False),
+        ("PAC+sPAC", "15+30"): (0.45, 3.2,  "P+sPAC 15+30 (B/C=0.8)", True),
+        ("PAC+sPAC", "30+60"): (0.48, -0.4, "P+sPAC 30+60 (B/C=0.8)", False),
+        ("O3", "15+15"):       (0.45, 4.5,  r"O$_3$ Late 15+15 (B/C=7.9)", True),
+        ("O3", "15+30"):       (0.45, 0.9,  r"O$_3$ Late 15+30 (B/C=7.9)", False),
+        ("O3", "30+30"):       (0.45, 0.3,  r"O$_3$ Late 30+30 (B/C=3.4)", False),
     }
     for _, r in bw_all.iterrows():
         pr, bt = r["proc"], r["bw_tag"]
         xc, yb = r["PkC_IFE"] / 1000.0, r["PkB_IFE"] / 1000.0
-        sz = vol_size.get(bt, 80)
+        sz = vol_size.get(bt, 85)
         if pr == "PAC":
-            ax_h.scatter(xc, yb, s=sz, facecolors="none", edgecolors=PAL[pr], lw=1.6, zorder=5)
+            ax_g.scatter(xc, yb, s=sz, facecolors="none", edgecolors=PAL[pr], lw=1.6, zorder=5)
         else:
-            ax_h.scatter(xc, yb, s=sz, color=PAL[pr], edgecolors="white", lw=0.6, alpha=0.90, zorder=5)
+            ax_g.scatter(xc, yb, s=sz, color=PAL[pr], edgecolors="white", lw=0.6, alpha=0.90, zorder=5)
         dx, dy, txt, use_arrow = label_offsets[(pr, bt)]
-        ha_align = "left" if (pr == "O3" and bt == "15+15") else ("center" if (pr == "PAC" and bt == "15+15") else "left")
-        tx, ty = (0.15, 29.8) if (pr == "O3" and bt == "15+15") else (xc + dx, yb + dy)
+        tx, ty = (0.35, 30.8) if (pr == "O3" and bt == "15+15") else (xc + dx, yb + dy)
         if use_arrow:
-            ax_h.annotate(txt, xy=(xc, yb), xytext=(tx, ty),
-                          fontsize=5.15, color=PAL[pr], fontweight="bold", ha=ha_align, va="center",
+            ax_g.annotate(txt, xy=(xc, yb), xytext=(tx, ty),
+                          fontsize=5.6, color=PAL[pr], fontweight="bold", ha="left", va="center",
                           bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.88),
                           arrowprops=dict(arrowstyle="->", color=PAL[pr], lw=0.75, shrinkA=1, shrinkB=4))
         else:
-            ax_h.text(tx, ty, txt, fontsize=5.15, color=PAL[pr], fontweight="bold", ha=ha_align, va="center",
-                      bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none", alpha=0.80))
+            ax_g.text(tx, ty, txt, fontsize=5.6, color=PAL[pr], fontweight="bold", ha="left", va="center",
+                      bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none", alpha=0.82))
 
-    # Bubble size legend placed cleanly in EMPTY lower-right corner (below B/C = 1, ZERO collision!)
-    s15 = ax_h.scatter([], [], s=48,  color="#6B7280", alpha=0.65, label="15 s flush (25 L)")
-    s30 = ax_h.scatter([], [], s=82,  color="#6B7280", alpha=0.65, label="30 s flush (50 L)")
-    s60 = ax_h.scatter([], [], s=130, color="#6B7280", alpha=0.65, label="60 s flush (100 L)")
-    leg_sz = ax_h.legend(handles=[s15, s30, s60], loc="lower right", fontsize=5.0,
-                         title="Water flush vol.", title_fontsize=5.1, frameon=True,
-                         facecolor="white", edgecolor="#D1D5DB", framealpha=0.92, labelspacing=0.55)
-    ax_h.add_artist(leg_sz)
+    s15 = ax_g.scatter([], [], s=52,  color="#6B7280", alpha=0.65, label="15 s flush (25 L)")
+    s30 = ax_g.scatter([], [], s=88,  color="#6B7280", alpha=0.65, label="30 s flush (50 L)")
+    s60 = ax_g.scatter([], [], s=140, color="#6B7280", alpha=0.65, label="60 s flush (100 L)")
+    leg_sz = ax_g.legend(handles=[s15, s30, s60], loc="lower right", fontsize=5.5,
+                         title="Water flush vol.", title_fontsize=5.6, frameon=True,
+                         facecolor="white", edgecolor="#D1D5DB", framealpha=0.92)
+    ax_g.add_artist(leg_sz)
 
-    h1 = ax_h.scatter([], [], s=55, facecolors="none", edgecolors=PAL["PAC"], lw=1.4, label=r"PACl (High-Abs IFE, $A_{254}\approx 0.79$)")
-    h2 = ax_h.scatter([], [], s=55, color=PAL["PAC+sPAC"], label="PACl+sPAC (Paired blank, IFE)")
-    h3 = ax_h.scatter([], [], s=55, color=PAL["O3"], label=r"O$_3$ Late (Zeroed blank, IFE)")
-    ax_h.legend(handles=[h1, h2, h3], loc="upper center", bbox_to_anchor=(0.48, -0.26), ncol=1, fontsize=5.5)
-    ax_h.set_xlim(-0.2, 10.6); ax_h.set_ylim(-1.0, 38.5)
-    ax_h.set_xlabel(r"IFE-Corrected Humic Peak C ($\times 10^3$ a.u.)")
-    ax_h.set_ylabel(r"IFE-Corrected Tyrosine Peak B ($\times 10^3$ a.u.)")
-    ax_h.set_title("Exploratory IFE Peak B vs C (n=7, unfiltered)", pad=8, fontsize=7.6)
+    h1 = ax_g.scatter([], [], s=58, facecolors="none", edgecolors=PAL["PAC"], lw=1.4, label=r"PACl (High-Abs IFE, $A_{254}\approx 0.79$)")
+    h2 = ax_g.scatter([], [], s=58, color=PAL["PAC+sPAC"], label="PACl+sPAC (Paired blank, IFE)")
+    h3 = ax_g.scatter([], [], s=58, color=PAL["O3"], label=r"O$_3$ Late (Zeroed blank, IFE)")
+    ax_g.legend(handles=[h1, h2, h3], loc="upper center", bbox_to_anchor=(0.48, -0.25), ncol=3, fontsize=5.6)
+    ax_g.set_xlim(-0.2, 10.6); ax_g.set_ylim(-1.0, 38.5)
+    ax_g.set_xlabel(r"IFE-Corrected Humic Peak C ($\times 10^3$ a.u.)")
+    ax_g.set_ylabel(r"IFE-Corrected Tyrosine Peak B ($\times 10^3$ a.u.)")
+    ax_g.set_title("Auxiliary Exploratory IFE-Corrected Peak B vs C (n=7 UV-Paired Unfiltered Grabs, n=1/Protocol)", pad=8, fontsize=7.6)
 
-    save_fig(fig, "Figure_3_EEM_Desorption_and_Organic_Mechanism")
+    save_fig(fig, "Figure_S1")
 
 
 if __name__ == "__main__":
@@ -519,5 +485,5 @@ if __name__ == "__main__":
 
     plot_figure_1(plc, cyc)
     plot_figure_2(plc, cyc, bw)
-    plot_figure_3(eem)
-    print("v3 Figures 1-3 COMPLETED cleanly.")
+    plot_figure_s1(eem)
+    print("v5 Figures 1, 2 & SI Figure S1 COMPLETED cleanly.")

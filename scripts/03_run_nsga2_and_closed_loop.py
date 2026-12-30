@@ -263,7 +263,7 @@ for _, r in mh_df.iterrows():
     sid = int(r["seg_id"])
     c = cyc_lookup[sid]
 
-    # Online SA-MRML predicted metrics over {60, 90, 110, Keep-Set (a priori cyc_set)}
+    # Online SA-MRML-ET predicted metrics over {60, 90, 110, Keep-Set (a priori cyc_set)}
     pred_m = {
         60:     eval_cand_metrics(r["V_hat_60"],  r["E_pump_hat_60"],  r["rt_hat_60"],  60, c),
         90:     eval_cand_metrics(r["V_hat_90"],  r["E_pump_hat_90"],  r["rt_hat_90"],  90, c),
@@ -278,6 +278,22 @@ for _, r in mh_df.iterrows():
         for k in CAND_KEYS
     }
     H_pgml = max(u_pred, key=u_pred.get)
+
+    # Online SA-MRML-Ridge (inner-CV) predicted metrics over identical {60, 90, 110, Keep-Set}
+    pred_rg = {
+        60:     eval_cand_metrics(r["V_hat_ridge_60"],  r["E_pump_hat_ridge_60"],  r["rt_hat_ridge_60"],  60, c),
+        90:     eval_cand_metrics(r["V_hat_ridge_90"],  r["E_pump_hat_ridge_90"],  r["rt_hat_ridge_90"],  90, c),
+        110:    eval_cand_metrics(r["V_hat_ridge_110"], r["E_pump_hat_ridge_110"], r["rt_hat_ridge_110"], 110, c),
+        "keep": eval_cand_metrics(r["V_hat_ridge_set"], r["E_pump_hat_ridge_set"], r["rt_hat_ridge_set"], c["cyc_set"], c),
+    }
+    p_ref_r, s_ref_r, r_ref_r = pred_rg["keep"]
+    u_ridge = {
+        k: W_PROD * (pred_rg[k][0] / p_ref_r - 1.0)
+           - W_SEC * (pred_rg[k][1] / s_ref_r - 1.0)
+           - W_RT * (pred_rg[k][2] / max(r_ref_r, 0.1) - 1.0)
+        for k in CAND_KEYS
+    }
+    H_ridge = max(u_ridge, key=u_ridge.get)
 
     # Offline Oracle true metrics over identical {60, 90, 110, Keep-Actual}
     true_m = {
@@ -298,11 +314,14 @@ for _, r in mh_df.iterrows():
     decision_rows.append({
         "seg_id": sid, "proc": c["proc"], "stage": c["stage"], "rgrp": c["rgrp"],
         "run_label": c["run_label"], "dur": c["dur"], "cyc_set": c["cyc_set"],
-        "H_pgml": str(H_pgml), "H_oracle": str(H_oracle),
+        "H_pgml": str(H_pgml), "H_ridge": str(H_ridge), "H_oracle": str(H_oracle),
         "H_pgml_min": c["dur"] if H_pgml == "keep" else int(H_pgml),
+        "H_ridge_min": c["dur"] if H_ridge == "keep" else int(H_ridge),
         "H_oracle_min": c["dur"] if H_oracle == "keep" else int(H_oracle),
         "match_oracle": int(H_pgml == H_oracle),
+        "match_oracle_ridge": int(H_ridge == H_oracle),
         "kept_actual_pgml": int(H_pgml == "keep"),
+        "kept_actual_ridge": int(H_ridge == "keep"),
         "kept_actual_oracle": int(H_oracle == "keep"),
     })
 
@@ -320,6 +339,8 @@ def build_pairs_for_mode(sub_dec, mode):
             idx = min(c["dur"] - 1, mode - 1)
         elif mode == "pgml":
             idx = int(r["H_pgml_min"]) - 1
+        elif mode == "ridge":
+            idx = int(r["H_ridge_min"]) - 1
         elif mode == "oracle":
             idx = int(r["H_oracle_min"]) - 1
         pairs.append((c, idx))
@@ -335,6 +356,7 @@ for rgrp in REGIME_GROUPS:
     p_60  = build_pairs_for_mode(sub_dec, 60)
     p_kn  = knee_oof_pairs_map[rgrp]
     p_pg  = build_pairs_for_mode(sub_dec, "pgml")
+    p_rg  = build_pairs_for_mode(sub_dec, "ridge")
     p_orc = build_pairs_for_mode(sub_dec, "oracle")
 
     b   = aggregate_conservative(p_act)
@@ -342,6 +364,7 @@ for rgrp in REGIME_GROUPS:
     f60 = aggregate_conservative(p_60)
     kn  = knee_oof_map[rgrp]
     pg  = aggregate_conservative(p_pg)
+    rg  = aggregate_conservative(p_rg)
     orc = aggregate_conservative(p_orc)
 
     for strat_lbl, m in [
@@ -349,7 +372,8 @@ for rgrp in REGIME_GROUPS:
         ("Fixed 90-min Timer", f90),
         ("Fixed 60-min Timer", f60),
         (f"NSGA-II Rule Knee (OOF CV, med theta_Lp<={kn['theta_Lp_med']:.2f})", kn),
-        ("SA-MRML Multi-Horizon (OOF, +Keep)", pg),
+        ("SA-MRML-ET Multi-Horizon (OOF, +Keep)", pg),
+        ("SA-MRML-Ridge Multi-Horizon (OOF, +Keep)", rg),
         ("Offline Oracle (60/90/110/Keep)", orc),
     ]:
         t4_rows.append({
@@ -370,13 +394,16 @@ for rgrp in REGIME_GROUPS:
             "Delta_PeakRt_pct": round(100.0 * (m["PeakRt"] / b["PeakRt"] - 1.0), 1),
         })
 
-    # Sensitivity checks (Table S3): Downtime equalization, Lower-bound E_bw=0.015 kWh, and +0.12 kW dilution!
-    for scen_name, tbw_ov, pb_kw, ebw_v in [
+    # Sensitivity checks (Table S10): Downtime equalization, Lower-bound E_bw=0.015, High-head PACl+sPAC E_bw=0.090, and +0.12 kW dilution!
+    scen_list = [
         ("Pure Process (Obs. down, E_bw=0.045 kWh)", None, 0.0,  0.045),
         ("Pure Process (Phys. lower E_bw=0.015 kWh)", None, 0.0,  0.015),
         ("Pure Process (Equalized 5-min BW, 0.045)",  5.0,  0.0,  0.045),
         ("Pilot Skid Total (+0.12 kW cont. aux.)",    None, 0.12, 0.045),
-    ]:
+    ]
+    if rgrp == "PAC+sPAC":
+        scen_list.insert(2, ("Pure Process (High-head BW 2x E_bw=0.090 kWh)", None, 0.0, 0.090))
+    for scen_name, tbw_ov, pb_kw, ebw_v in scen_list:
         sb = aggregate_conservative(p_act, t_bw_override=tbw_ov, p_base_kw=pb_kw, e_bw_std=ebw_v)
         sp = aggregate_conservative(p_pg,  t_bw_override=tbw_ov, p_base_kw=pb_kw, e_bw_std=ebw_v)
         s9 = aggregate_conservative(p_90,  t_bw_override=tbw_ov, p_base_kw=pb_kw, e_bw_std=ebw_v)
@@ -439,14 +466,15 @@ ebw_crit_f90_075  = analytical_ebw_star(m_90_ref, 0.75)
 
 np.savez_compressed(
     os.path.join(DATA_OUT, "phase_diagram_ebw_etap.npz"),
-    ebw_grid=ebw_grid, etap_grid=etap_grid,
+    ebw_grid=ebw_grid, ebw_grid_m2=ebw_grid * 1000.0 / 11.4, etap_grid=etap_grid,
     Z_pgml_dsec=Z_pgml_dsec, Z_f90_dsec=Z_f90_dsec,
     ebw_crit_pgml_060=ebw_crit_pgml_060, ebw_crit_f90_060=ebw_crit_f90_060,
+    ebw_crit_pgml_060_m2=ebw_crit_pgml_060 * 1000.0 / 11.4, ebw_crit_f90_060_m2=ebw_crit_f90_060 * 1000.0 / 11.4,
     ebw_crit_pgml_045=ebw_crit_pgml_045, ebw_crit_pgml_075=ebw_crit_pgml_075,
     ebw_crit_f90_045=ebw_crit_f90_045, ebw_crit_f90_075=ebw_crit_f90_075,
 )
 print(f"\n=== 2. 2D (E_bw, eta_p) EXACT ANALYTICAL BREAK-EVEN PHASE BOUNDARY (PACl, Delta SEC_proc = 0%) ===")
-print(f"  At nominal eta_p=0.60: SA-MRML break-even E_bw* = {ebw_crit_pgml_060*1000:.2f} Wh | Fixed 90-min E_bw* = {ebw_crit_f90_060*1000:.2f} Wh")
+print(f"  At nominal eta_p=0.60: SA-MRML-ET break-even E_bw* = {ebw_crit_pgml_060*1000:.2f} Wh ({ebw_crit_pgml_060*1000/11.4:.2f} Wh m^-2) | Fixed 90-min E_bw* = {ebw_crit_f90_060*1000:.2f} Wh ({ebw_crit_f90_060*1000/11.4:.2f} Wh m^-2)")
 print(f"  SA-MRML E_bw* across eta_p=[0.45, 0.75]: {ebw_crit_pgml_075*1000:.2f} to {ebw_crit_pgml_045*1000:.2f} Wh")
 print(f"  Fixed 90-min E_bw* across eta_p=[0.45, 0.75]: {ebw_crit_f90_075*1000:.2f} to {ebw_crit_f90_045*1000:.2f} Wh")
 
@@ -469,7 +497,7 @@ s11_rows = [
         "Pilot_Dose_or_SEC": f"{sec_lo:.4f}–{sec_hi:.4f} kWh m-3 (Actual Fixed)",
         "Literature_EF_Range": "0.4403–0.6776 kg CO2-eq kWh-1 (2022 CN Grids)",
         "Carbon_Intensity_g_CO2_m3": f"{co2_lo:.1f}–{co2_hi:.1f} (Nat. Delta: {dnat_lo:+.1f} to {dnat_hi:+.1f}; 3-Grid: {dall_lo:+.1f} to {dall_hi:+.1f})",
-        "Scope_and_Basis": "Scope 2; measured pilot PLC + Eq. (9) conserving aggregation (MEE & NBS, 2024)",
+        "Scope_and_Basis": "Scope 2; measured pilot PLC + Eq. (9) conserving aggregation (MEE and NBS, 2024)",
     },
     {
         "Emission_Component": "On-site Ozone Generation + Destruction (Scope 2, Literature Est.)",
@@ -604,6 +632,6 @@ print(t4[["RegimeGroup", "Strategy", "Avg_Cycle_min", "NetProd_m3_d", "Delta_Net
 print("\n=== KEEP-ACTUAL SELECTION RATE BY REGIME ===")
 for rgrp in REGIME_GROUPS:
     sd = dec_df[dec_df["rgrp"] == rgrp]
-    print(f"  {rgrp:8s}: n={len(sd):2d} | Oracle Match={100*sd.match_oracle.mean():.1f}% | PGML chose Keep={sd.kept_actual_pgml.sum()}/{len(sd)} ({100*sd.kept_actual_pgml.mean():.0f}%) | Oracle chose Keep={sd.kept_actual_oracle.sum()}/{len(sd)} ({100*sd.kept_actual_oracle.mean():.0f}%)")
-print(f"  Overall Oracle Agreement: {100*dec_df['match_oracle'].mean():.1f}% ({dec_df['match_oracle'].sum()}/{len(dec_df)})")
-print("Stage 3 (v3) COMPLETED cleanly.")
+    print(f"  {rgrp:8s}: n={len(sd):2d} | ET Oracle Match={100*sd.match_oracle.mean():.1f}% (Keep={sd.kept_actual_pgml.sum()}/{len(sd)}) | Ridge Oracle Match={100*sd.match_oracle_ridge.mean():.1f}% (Keep={sd.kept_actual_ridge.sum()}/{len(sd)}) | Oracle Keep={sd.kept_actual_oracle.sum()}/{len(sd)}")
+print(f"  Overall Oracle Agreement: ET={100*dec_df['match_oracle'].mean():.1f}% ({dec_df['match_oracle'].sum()}/{len(dec_df)}) | Ridge={100*dec_df['match_oracle_ridge'].mean():.1f}% ({dec_df['match_oracle_ridge'].sum()}/{len(dec_df)})")
+print("Stage 3 (v5) COMPLETED cleanly.")

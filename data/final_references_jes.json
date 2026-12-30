@@ -54,7 +54,7 @@
       "year_display": "2020",
       "in_text": "Blank and Deb, 2020",
       "narrative": "Blank and Deb (2020)",
-      "bib": "Blank, J., Deb, K., 2020. Pymoo: Multi-Objective Optimization in Python. IEEE Access 8, 89497-89509. https://doi.org/10.1109/access.2020.2990567"
+      "bib": "Blank, J., Deb, K., 2020. Pymoo: multi-objective optimization in Python. IEEE Access 8, 89497-89509. https://doi.org/10.1109/access.2020.2990567"
     },
     {
       "key": "bonton2012",
@@ -129,7 +129,7 @@
       "year_display": "2003",
       "in_text": "Chen et al., 2003",
       "narrative": "Chen et al. (2003)",
-      "bib": "Chen, W., Westerhoff, P.K., Leenheer, J.A., Booksh, K.S., 2003. Fluorescence Excitation-Emission Matrix Regional Integration to Quantify Spectra for Dissolved Organic Matter. Environ. Sci. Technol. 37, 5701-5710. https://doi.org/10.1021/es034354c"
+      "bib": "Chen, W., Westerhoff, P.K., Leenheer, J.A., Booksh, K.S., 2003. Fluorescence excitation-emission matrix regional integration to quantify spectra for dissolved organic matter. Environ. Sci. Technol. 37, 5701-5710. https://doi.org/10.1021/es034354c"
     },
     {
       "key": "cheng2017",
@@ -173,7 +173,7 @@
       "year_display": "2018",
       "in_text": "Cordier et al., 2018",
       "narrative": "Cordier et al. (2018)",
-      "bib": "Cordier, C., Stavrakakis, C., Sauvade, P., Coelho, F., Moulin, P., 2018. Air Backwash Efficiency on Organic Fouling of UF Membranes Applied to Shellfish Hatchery Effluents. Membranes 8, 48. https://doi.org/10.3390/membranes8030048"
+      "bib": "Cordier, C., Stavrakakis, C., Sauvade, P., Coelho, F., Moulin, P., 2018. Air backwash efficiency on organic fouling of UF membranes applied to shellfish hatchery effluents. Membranes 8, 48. https://doi.org/10.3390/membranes8030048"
     },
     {
       "key": "cordier2020",
@@ -195,7 +195,7 @@
       "year_display": "2020",
       "in_text": "Cordier et al., 2020",
       "narrative": "Cordier et al. (2020)",
-      "bib": "Cordier, C., Eljaddi, T., Ibouroihim, N., Stavrakakis, C., Sauvade, P., Coelho, F., et al., 2020. Optimization of Air Backwash Frequency during the Ultrafiltration of Seawater. Membranes 10, 78. https://doi.org/10.3390/membranes10040078"
+      "bib": "Cordier, C., Eljaddi, T., Ibouroihim, N., Stavrakakis, C., Sauvade, P., Coelho, F., et al., 2020. Optimization of air backwash frequency during the ultrafiltration of seawater. Membranes 10, 78. https://doi.org/10.3390/membranes10040078"
     },
     {
       "key": "deb2002",
@@ -567,6 +567,13 @@
       "bib": "Kovacs, D.J., Li, Z., Baetz, B.W., Hong, Y., Donnaz, S., Zhao, X., et al., 2022. Membrane fouling prediction and uncertainty analysis using machine learning: A wastewater treatment plant case study. J. Membr. Sci. 660, 120817. https://doi.org/10.1016/j.memsci.2022.120817"
     },
     {
+      "key": "lakowicz2006",
+      "year": 2006,
+      "in_text": "Lakowicz, 2006",
+      "narrative": "Lakowicz (2006)",
+      "bib": "Lakowicz, J.R., 2006. Principles of fluorescence spectroscopy, 3rd ed. Springer, New York. https://doi.org/10.1007/978-0-387-46312-4"
+    },
+    {
       "key": "liang2021jes",
       "authors": [
         "Liang, H.",
@@ -751,7 +758,7 @@
       "year_display": "2024",
       "in_text": "MEE and NBS, 2024",
       "narrative": "MEE and NBS (2024)",
-      "bib": "MEE and NBS, 2024. Announcement on Releasing the 2022 Electricity CO2 Emission Factors (Announcement No. 33 of 2024). Ministry of Ecology and Environment and National Bureau of Statistics of the People's Republic of China, Beijing."
+      "bib": "MEE and NBS, 2024. Announcement on releasing the 2022 electricity CO2 emission factors (Announcement No. 33 of 2024). Ministry of Ecology and Environment and National Bureau of Statistics of the People's Republic of China, Beijing."
     },
     {
       "key": "murphy2013",
@@ -803,7 +810,7 @@
       "year_display": "2002",
       "in_text": "Ohno, 2002",
       "narrative": "Ohno (2002)",
-      "bib": "Ohno, T., 2002. Fluorescence Inner-Filtering Correction for Determining the Humification Index of Dissolved Organic Matter. Environ. Sci. Technol. 36, 742-746. https://doi.org/10.1021/es0155276"
+      "bib": "Ohno, T., 2002. Fluorescence inner-filtering correction for determining the humification index of dissolved organic matter. Environ. Sci. Technol. 36, 742-746. https://doi.org/10.1021/es0155276"
     },
     {
       "key": "rasmussen2006",
@@ -821,7 +828,7 @@
       "year_display": "2006",
       "in_text": "Rasmussen and Williams, 2006",
       "narrative": "Rasmussen and Williams (2006)",
-      "bib": "Rasmussen, C.E., Williams, C.K.I., 2006. Gaussian Processes for Machine Learning. MIT Press, Cambridge, MA. https://doi.org/10.7551/mitpress/3206.001.0001"
+      "bib": "Rasmussen, C.E., Williams, C.K.I., 2006. Gaussian processes for machine learning. MIT Press, Cambridge, MA. https://doi.org/10.7551/mitpress/3206.001.0001"
     },
     {
       "key": "samaei2018",
@@ -840,6 +847,13 @@
       "in_text": "Samaei et al., 2018",
       "narrative": "Samaei et al. (2018)",
       "bib": "Samaei, S.M., Gato-Trinidad, S., Altaee, A., 2018. The application of pressure-driven ceramic membrane technology for the treatment of industrial wastewaters - A review. Sep. Purif. Technol. 200, 198-220. https://doi.org/10.1016/j.seppur.2018.02.041"
+    },
+    {
+      "key": "gbt5750_2023",
+      "year": 2023,
+      "in_text": "SAMR and SAC, 2023",
+      "narrative": "SAMR and SAC (2023)",
+      "bib": "SAMR and SAC, 2023. Standard examination methods for drinking water (GB/T 5750-2023). State Administration for Market Regulation and Standardization Administration of China, Beijing."
     },
     {
       "key": "sandoval2024",
@@ -910,7 +924,7 @@
       "year_display": "2025",
       "in_text": "Tan et al., 2025",
       "narrative": "Tan et al. (2025)",
-      "bib": "Tan, X., Kuang, K., Li, J., Lai, C., Chen, Z., Wang, Z., et al., 2025. Optimization of coagulation process and its influence on membrane fouling for Anaerobic-Anoxic-Oxic-Anoxic Membrane Bioreactor (A2OA-MBR). J. Environ. Sci. 157, 756-768. https://doi.org/10.1016/j.jes.2024.12.006"
+      "bib": "Tan, X., Kuang, K., Li, J., Lai, C., Chen, Z., Wang, Z., et al., 2025. Optimization of coagulation process and its influence on membrane fouling for anaerobic-anoxic-oxic-anoxic membrane bioreactor (A2OA-MBR). J. Environ. Sci. 157, 756-768. https://doi.org/10.1016/j.jes.2024.12.006"
     },
     {
       "key": "tang2019jes",
@@ -1115,7 +1129,7 @@
       "year_display": "2020",
       "in_text": "Blank and Deb, 2020",
       "narrative": "Blank and Deb (2020)",
-      "bib": "Blank, J., Deb, K., 2020. Pymoo: Multi-Objective Optimization in Python. IEEE Access 8, 89497-89509. https://doi.org/10.1109/access.2020.2990567"
+      "bib": "Blank, J., Deb, K., 2020. Pymoo: multi-objective optimization in Python. IEEE Access 8, 89497-89509. https://doi.org/10.1109/access.2020.2990567"
     },
     "bonton2012": {
       "key": "bonton2012",
@@ -1190,7 +1204,7 @@
       "year_display": "2003",
       "in_text": "Chen et al., 2003",
       "narrative": "Chen et al. (2003)",
-      "bib": "Chen, W., Westerhoff, P.K., Leenheer, J.A., Booksh, K.S., 2003. Fluorescence Excitation-Emission Matrix Regional Integration to Quantify Spectra for Dissolved Organic Matter. Environ. Sci. Technol. 37, 5701-5710. https://doi.org/10.1021/es034354c"
+      "bib": "Chen, W., Westerhoff, P.K., Leenheer, J.A., Booksh, K.S., 2003. Fluorescence excitation-emission matrix regional integration to quantify spectra for dissolved organic matter. Environ. Sci. Technol. 37, 5701-5710. https://doi.org/10.1021/es034354c"
     },
     "cheng2017": {
       "key": "cheng2017",
@@ -1216,6 +1230,26 @@
       "narrative": "Cheng et al. (2017)",
       "bib": "Cheng, X., Liang, H., Ding, A., Tang, X., Liu, B., Zhu, X., et al., 2017. Ferrous iron/peroxymonosulfate oxidation as a pretreatment for ceramic ultrafiltration membrane: Control of natural organic matter fouling and degradation of atrazine. Water Res. 113, 32-41. https://doi.org/10.1016/j.watres.2017.01.055"
     },
+    "cordier2018": {
+      "key": "cordier2018",
+      "authors": [
+        "Cordier, C.",
+        "Stavrakakis, C.",
+        "Sauvade, P.",
+        "Coelho, F.",
+        "Moulin, P."
+      ],
+      "year": 2018,
+      "title": "Air Backwash Efficiency on Organic Fouling of UF Membranes Applied to Shellfish Hatchery Effluents",
+      "journal": "Membranes",
+      "volume": "8",
+      "pages": "48",
+      "doi": "10.3390/membranes8030048",
+      "year_display": "2018",
+      "in_text": "Cordier et al., 2018",
+      "narrative": "Cordier et al. (2018)",
+      "bib": "Cordier, C., Stavrakakis, C., Sauvade, P., Coelho, F., Moulin, P., 2018. Air backwash efficiency on organic fouling of UF membranes applied to shellfish hatchery effluents. Membranes 8, 48. https://doi.org/10.3390/membranes8030048"
+    },
     "cordier2020": {
       "key": "cordier2020",
       "authors": [
@@ -1236,27 +1270,7 @@
       "year_display": "2020",
       "in_text": "Cordier et al., 2020",
       "narrative": "Cordier et al. (2020)",
-      "bib": "Cordier, C., Eljaddi, T., Ibouroihim, N., Stavrakakis, C., Sauvade, P., Coelho, F., et al., 2020. Optimization of Air Backwash Frequency during the Ultrafiltration of Seawater. Membranes 10, 78. https://doi.org/10.3390/membranes10040078"
-    },
-    "cordier2018": {
-      "key": "cordier2018",
-      "authors": [
-        "Cordier, C.",
-        "Stavrakakis, C.",
-        "Sauvade, P.",
-        "Coelho, F.",
-        "Moulin, P."
-      ],
-      "year": 2018,
-      "title": "Air Backwash Efficiency on Organic Fouling of UF Membranes Applied to Shellfish Hatchery Effluents",
-      "journal": "Membranes",
-      "volume": "8",
-      "pages": "48",
-      "doi": "10.3390/membranes8030048",
-      "year_display": "2018",
-      "in_text": "Cordier et al., 2018",
-      "narrative": "Cordier et al. (2018)",
-      "bib": "Cordier, C., Stavrakakis, C., Sauvade, P., Coelho, F., Moulin, P., 2018. Air Backwash Efficiency on Organic Fouling of UF Membranes Applied to Shellfish Hatchery Effluents. Membranes 8, 48. https://doi.org/10.3390/membranes8030048"
+      "bib": "Cordier, C., Eljaddi, T., Ibouroihim, N., Stavrakakis, C., Sauvade, P., Coelho, F., et al., 2020. Optimization of air backwash frequency during the ultrafiltration of seawater. Membranes 10, 78. https://doi.org/10.3390/membranes10040078"
     },
     "deb2002": {
       "key": "deb2002",
@@ -1627,6 +1641,13 @@
       "narrative": "Kovacs et al. (2022)",
       "bib": "Kovacs, D.J., Li, Z., Baetz, B.W., Hong, Y., Donnaz, S., Zhao, X., et al., 2022. Membrane fouling prediction and uncertainty analysis using machine learning: A wastewater treatment plant case study. J. Membr. Sci. 660, 120817. https://doi.org/10.1016/j.memsci.2022.120817"
     },
+    "lakowicz2006": {
+      "key": "lakowicz2006",
+      "year": 2006,
+      "in_text": "Lakowicz, 2006",
+      "narrative": "Lakowicz (2006)",
+      "bib": "Lakowicz, J.R., 2006. Principles of fluorescence spectroscopy, 3rd ed. Springer, New York. https://doi.org/10.1007/978-0-387-46312-4"
+    },
     "liang2021jes": {
       "key": "liang2021jes",
       "authors": [
@@ -1672,6 +1693,23 @@
       "narrative": "Liu et al. (2019)",
       "bib": "Liu, R., Guo, T., Ma, M., Yan, M., Qi, J.Y., Hu, C., et al., 2019. Preferential binding between intracellular organic matters and Al13 polymer to enhance coagulation performance. J. Environ. Sci. 76, 1-11. https://doi.org/10.1016/j.jes.2018.05.011"
     },
+    "lundberg2017": {
+      "key": "lundberg2017",
+      "authors": [
+        "Lundberg, S.M.",
+        "Lee, S.I."
+      ],
+      "year": 2017,
+      "title": "A unified approach to interpreting model predictions",
+      "journal": "Adv. Neural Inf. Process. Syst.",
+      "volume": "30",
+      "pages": "4765-4774",
+      "doi": "10.48550/arXiv.1705.07874",
+      "year_display": "2017",
+      "in_text": "Lundberg and Lee, 2017",
+      "narrative": "Lundberg and Lee (2017)",
+      "bib": "Lundberg, S.M., Lee, S.I., 2017. A unified approach to interpreting model predictions. Adv. Neural Inf. Process. Syst. 30, 4765-4774. https://doi.org/10.48550/arXiv.1705.07874"
+    },
     "lundberg2020": {
       "key": "lundberg2020",
       "authors": [
@@ -1696,23 +1734,6 @@
       "in_text": "Lundberg et al., 2020",
       "narrative": "Lundberg et al. (2020)",
       "bib": "Lundberg, S.M., Erion, G., Chen, H., DeGrave, A.J., Prutkin, J.M., Nair, B.G., et al., 2020. From local explanations to global understanding with explainable AI for trees. Nat. Mach. Intell. 2, 56-67. https://doi.org/10.1038/s42256-019-0138-9"
-    },
-    "lundberg2017": {
-      "key": "lundberg2017",
-      "authors": [
-        "Lundberg, S.M.",
-        "Lee, S.I."
-      ],
-      "year": 2017,
-      "title": "A unified approach to interpreting model predictions",
-      "journal": "Adv. Neural Inf. Process. Syst.",
-      "volume": "30",
-      "pages": "4765-4774",
-      "doi": "10.48550/arXiv.1705.07874",
-      "year_display": "2017",
-      "in_text": "Lundberg and Lee, 2017",
-      "narrative": "Lundberg and Lee (2017)",
-      "bib": "Lundberg, S.M., Lee, S.I., 2017. A unified approach to interpreting model predictions. Adv. Neural Inf. Process. Syst. 30, 4765-4774. https://doi.org/10.48550/arXiv.1705.07874"
     },
     "ma2019jes": {
       "key": "ma2019jes",
@@ -1812,7 +1833,7 @@
       "year_display": "2024",
       "in_text": "MEE and NBS, 2024",
       "narrative": "MEE and NBS (2024)",
-      "bib": "MEE and NBS, 2024. Announcement on Releasing the 2022 Electricity CO2 Emission Factors (Announcement No. 33 of 2024). Ministry of Ecology and Environment and National Bureau of Statistics of the People's Republic of China, Beijing."
+      "bib": "MEE and NBS, 2024. Announcement on releasing the 2022 electricity CO2 emission factors (Announcement No. 33 of 2024). Ministry of Ecology and Environment and National Bureau of Statistics of the People's Republic of China, Beijing."
     },
     "murphy2013": {
       "key": "murphy2013",
@@ -1864,7 +1885,7 @@
       "year_display": "2002",
       "in_text": "Ohno, 2002",
       "narrative": "Ohno (2002)",
-      "bib": "Ohno, T., 2002. Fluorescence Inner-Filtering Correction for Determining the Humification Index of Dissolved Organic Matter. Environ. Sci. Technol. 36, 742-746. https://doi.org/10.1021/es0155276"
+      "bib": "Ohno, T., 2002. Fluorescence inner-filtering correction for determining the humification index of dissolved organic matter. Environ. Sci. Technol. 36, 742-746. https://doi.org/10.1021/es0155276"
     },
     "rasmussen2006": {
       "key": "rasmussen2006",
@@ -1882,7 +1903,7 @@
       "year_display": "2006",
       "in_text": "Rasmussen and Williams, 2006",
       "narrative": "Rasmussen and Williams (2006)",
-      "bib": "Rasmussen, C.E., Williams, C.K.I., 2006. Gaussian Processes for Machine Learning. MIT Press, Cambridge, MA. https://doi.org/10.7551/mitpress/3206.001.0001"
+      "bib": "Rasmussen, C.E., Williams, C.K.I., 2006. Gaussian processes for machine learning. MIT Press, Cambridge, MA. https://doi.org/10.7551/mitpress/3206.001.0001"
     },
     "samaei2018": {
       "key": "samaei2018",
@@ -1901,6 +1922,13 @@
       "in_text": "Samaei et al., 2018",
       "narrative": "Samaei et al. (2018)",
       "bib": "Samaei, S.M., Gato-Trinidad, S., Altaee, A., 2018. The application of pressure-driven ceramic membrane technology for the treatment of industrial wastewaters - A review. Sep. Purif. Technol. 200, 198-220. https://doi.org/10.1016/j.seppur.2018.02.041"
+    },
+    "gbt5750_2023": {
+      "key": "gbt5750_2023",
+      "year": 2023,
+      "in_text": "SAMR and SAC, 2023",
+      "narrative": "SAMR and SAC (2023)",
+      "bib": "SAMR and SAC, 2023. Standard examination methods for drinking water (GB/T 5750-2023). State Administration for Market Regulation and Standardization Administration of China, Beijing."
     },
     "sandoval2024": {
       "key": "sandoval2024",
@@ -1971,7 +1999,7 @@
       "year_display": "2025",
       "in_text": "Tan et al., 2025",
       "narrative": "Tan et al. (2025)",
-      "bib": "Tan, X., Kuang, K., Li, J., Lai, C., Chen, Z., Wang, Z., et al., 2025. Optimization of coagulation process and its influence on membrane fouling for Anaerobic-Anoxic-Oxic-Anoxic Membrane Bioreactor (A2OA-MBR). J. Environ. Sci. 157, 756-768. https://doi.org/10.1016/j.jes.2024.12.006"
+      "bib": "Tan, X., Kuang, K., Li, J., Lai, C., Chen, Z., Wang, Z., et al., 2025. Optimization of coagulation process and its influence on membrane fouling for anaerobic-anoxic-oxic-anoxic membrane bioreactor (A2OA-MBR). J. Environ. Sci. 157, 756-768. https://doi.org/10.1016/j.jes.2024.12.006"
     },
     "tang2019jes": {
       "key": "tang2019jes",

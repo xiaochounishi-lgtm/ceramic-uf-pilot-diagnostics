@@ -667,6 +667,7 @@ def build_tables_1_and_2(df_plc, cyc_df, bw_df, eem_df, uv_df, qa_logs):
             "Perm_CODMn_Med_mgL": round(float(c_per.median()), 2),
             "CODMn_Rem_pct": round(100.0 * (1.0 - c_per.median() / c_raw.median()), 1),
             "Raw_EC_Med_uScm": round(float(ec_raw.median()), 1),
+            "J_Init_End_LMH": f"{(sub_c.q_init * 1000.0 / 11.4).median():.1f}/{(sub_c.q_end * 1000.0 / 11.4).median():.1f}",
             "Lp_Init_Med_LMH_bar": round(float(sub_c.lp_init.median()), 1),
             "Lp_End_Med_LMH_bar": round(float(sub_c.lp_end.median()), 1),
             "Rt_Init_Med_1e12": round(float(sub_c.rt_init.median()), 2),
@@ -696,9 +697,9 @@ def build_tables_1_and_2(df_plc, cyc_df, bw_df, eem_df, uv_df, qa_logs):
         ("PAC+sPAC", "Flood",  30, 30, "30+30"),
         ("PAC+sPAC", "Flood",  30, 60, "30+60"),
         ("O3",       "Early",  15, 30, None),
-        ("O3",       "Late",   15, 15, "15+15"),
-        ("O3",       "Late",   15, 30, "15+30"),
         ("O3",       "Late",   30, 30, "30+30"),
+        ("O3",       "Late",   15, 30, "15+30"),
+        ("O3",       "Late",   15, 15, "15+15"),
     ]
     for proc, stg, air, wat, btag in groups:
         g = bw_df[(bw_df.proc == proc) & (bw_df.stage == stg) & (bw_df.bw_air == air) & (bw_df.bw_wat == wat)]

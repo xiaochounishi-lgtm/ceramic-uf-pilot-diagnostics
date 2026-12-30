@@ -1,22 +1,61 @@
 Audit_Block,Target_Model,R2,RMSE,MAE
-"Multi-Horizon H=60 min (6-Fold CV, n=158)",V_60 (m3) [SA-ARML-ET],0.967,0.0538,0.0348
-"Multi-Horizon H=60 min (6-Fold CV, n=158)",Rt_60 (10^12 m-1) [SA-MRML-ET],0.919,2.1547,1.029
-"Multi-Horizon H=60 min (6-Fold CV, n=158)",E_pump_60 (kWh) [V_hat * e_spec_ET],0.746,0.0073,0.0053
-"Multi-Horizon H=90 min (6-Fold CV, n=158)",V_90 (m3) [SA-ARML-ET],0.938,0.109,0.0685
-"Multi-Horizon H=90 min (6-Fold CV, n=158)",Rt_90 (10^12 m-1) [SA-MRML-ET],0.903,2.5731,1.6733
-"Multi-Horizon H=90 min (6-Fold CV, n=158)",E_pump_90 (kWh) [V_hat * e_spec_ET],0.72,0.0116,0.0083
-"Multi-Horizon H=110 min (6-Fold CV, n=158)",V_110 (m3) [SA-ARML-ET],0.919,0.1507,0.0955
-"Multi-Horizon H=110 min (6-Fold CV, n=158)",Rt_110 (10^12 m-1) [SA-MRML-ET],0.863,3.2773,2.0861
-"Multi-Horizon H=110 min (6-Fold CV, n=158)",E_pump_110 (kWh) [V_hat * e_spec_ET],0.717,0.0143,0.0103
-"Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",Rt_set (10^12 m-1) [SA-MRML-ET + cyc_set],0.6,7.5753,3.527
+"Multi-Horizon H=60 min (6-Fold CV, n=158 core)",V_60 (m3) [SA-ARML-ET],0.966,0.0547,0.0354
+"Multi-Horizon H=60 min (6-Fold CV, n=158 core)",Rt_60 (10^12 m-1) [SA-MRML-ET],0.913,2.2331,1.0465
+"Multi-Horizon H=60 min (6-Fold CV, n=158 core)",Rt_60 (10^12 m-1) [SA-MRML-Ridge],0.894,2.4712,1.2128
+"Multi-Horizon H=60 min (6-Fold CV, n=158 core)",E_pump_60 (kWh) [V_hat * e_spec_ET],0.753,0.0071,0.0052
+"Short-Cycle Sensitivity H=60 min (all dur>=60, n=164)","V_60 (m3) [SA-ARML-ET, incl. short cycles]",0.965,0.0567,0.0355
+"Short-Cycle Sensitivity H=60 min (all dur>=60, n=164)","Rt_60 (10^12 m-1) [SA-MRML-ET, incl. short cycles]",0.917,2.3652,1.033
+"Multi-Horizon H=90 min (6-Fold CV, n=158 core)",V_90 (m3) [SA-ARML-ET],0.935,0.1115,0.0697
+"Multi-Horizon H=90 min (6-Fold CV, n=158 core)",Rt_90 (10^12 m-1) [SA-MRML-ET],0.895,2.6774,1.7105
+"Multi-Horizon H=90 min (6-Fold CV, n=158 core)",Rt_90 (10^12 m-1) [SA-MRML-Ridge],0.836,3.3534,1.9955
+"Multi-Horizon H=90 min (6-Fold CV, n=158 core)",E_pump_90 (kWh) [V_hat * e_spec_ET],0.728,0.0114,0.0081
+"Short-Cycle Sensitivity H=90 min (all dur>=90, n=160)","V_90 (m3) [SA-ARML-ET, incl. short cycles]",0.935,0.1125,0.0711
+"Short-Cycle Sensitivity H=90 min (all dur>=90, n=160)","Rt_90 (10^12 m-1) [SA-MRML-ET, incl. short cycles]",0.878,2.886,1.7595
+"Multi-Horizon H=110 min (6-Fold CV, n=158 core)",V_110 (m3) [SA-ARML-ET],0.915,0.1541,0.0959
+"Multi-Horizon H=110 min (6-Fold CV, n=158 core)",Rt_110 (10^12 m-1) [SA-MRML-ET],0.87,3.2006,2.0641
+"Multi-Horizon H=110 min (6-Fold CV, n=158 core)",Rt_110 (10^12 m-1) [SA-MRML-Ridge],0.786,4.098,2.5092
+"Multi-Horizon H=110 min (6-Fold CV, n=158 core)",E_pump_110 (kWh) [V_hat * e_spec_ET],0.729,0.014,0.0099
+"Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",Rt_set (10^12 m-1) [SA-MRML-ET + cyc_set],0.546,8.0704,3.5845
+"Keep-Set Horizon (cyc_set in {120,180}, a priori, n=158)",Rt_set (10^12 m-1) [SA-MRML-Ridge + cyc_set],0.546,8.0708,3.9034
 "True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Persistence at 25 min,0.518,2.315,2.257
-"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Direct-Log-ET,-1.393,5.158,4.94
-"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-ARML-ET,-0.069,3.447,3.127
-"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-MRML-ET,0.554,2.228,1.957
-"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-MRML-RF,-0.309,3.815,3.509
-"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-MRML-Ridge,0.888,1.114,0.982
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Linear-Slope 25 min (dRt/dt),-0.832,4.514,3.992
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Linear-Slope 25 min (dRt/dv),0.024,3.294,2.696
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Direct-Log-Ridge,-1.773,5.552,5.304
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Direct-Log-Huber,-2.0,5.775,5.523
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Direct-Log-RF,0.592,2.129,1.796
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Direct-Log-ET,-1.593,5.37,5.11
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Direct-Log-HGBR,0.039,3.269,2.609
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",Direct-Log-GPR,0.569,2.188,2.012
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-ARML-Ridge,-0.112,3.516,3.397
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-ARML-Huber,0.928,0.897,0.713
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-ARML-RF,-2.054,5.827,5.207
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-ARML-ET,0.147,3.08,2.74
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-ARML-HGBR,-3.219,6.849,5.603
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-ARML-GPR,-1.31,5.068,4.727
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)","SA-MRML-Ridge (inner-CV alpha=50, neg_z=0/23)",0.898,1.066,0.93
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-MRML-Huber,-0.301,3.804,3.608
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-MRML-RF,-0.616,4.238,3.907
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-MRML-ET,0.956,0.702,0.603
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-MRML-HGBR,-3.816,7.318,6.955
+"True OOD Task A2 (Leave All 3 Late-O3 Runs Out, n=23)",SA-MRML-GPR,-4.276,7.659,7.027
+True OOD Task A2 Ridge Alpha Sensitivity (n=23),"SA-MRML-Ridge (fixed alpha=20, neg_z=8/23)",0.574,2.175,1.978
+True OOD Task A2 Ridge Alpha Sensitivity (n=23),"SA-MRML-Ridge (fixed alpha=50, neg_z=0/23)",0.898,1.066,0.93
 "True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Physics Zero-Drift Baseline,0.91,0.896,0.715
-"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Direct-Log-RF,-11.816,10.704,10.321
-"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-ARML-RF,-1.514,4.741,4.661
-"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-MRML-RF,-5.368,7.546,7.384
-"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-MRML-Huber,-8.552,9.242,9.068
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Direct-Log-Ridge,-12.937,11.163,10.938
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Direct-Log-Huber,-7.997,8.969,8.796
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Direct-Log-RF,-11.917,10.747,10.375
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Direct-Log-ET,-20.784,13.956,13.63
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Direct-Log-HGBR,-16.264,12.424,11.993
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",Direct-Log-GPR,-21.029,14.034,13.717
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-ARML-Ridge,0.246,2.596,2.466
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-ARML-Huber,0.448,2.222,2.065
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-ARML-RF,-1.507,4.734,4.654
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-ARML-ET,-0.832,4.047,3.948
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-ARML-HGBR,-1.606,4.827,4.728
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-ARML-GPR,-4.047,6.717,6.57
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-MRML-Ridge,-4.297,6.882,6.708
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-MRML-Huber,-5.431,7.583,7.424
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-MRML-RF,-5.195,7.442,7.294
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-MRML-ET,-5.675,7.725,7.525
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-MRML-HGBR,-11.026,10.369,10.039
+"True OOD Task B1 (Leave All 3 Late-O3 Runs Out, n=21)",SA-MRML-GPR,-4.693,7.135,6.845
